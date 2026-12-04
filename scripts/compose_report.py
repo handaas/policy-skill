@@ -20,12 +20,20 @@ import copy
 import datetime as dt
 import json
 import pathlib
+import re as _re
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, die, json_dumps, load_json_file, paid_call_scope, print_json
 import mcp_client
+from policy_conclusions import synthesize_policy_conclusions
 from semantic_review import prepare_draft
 from render_report import render_html, render_markdown, html_to_pdf
+from policy_match_model import build_policy_match_model
+from policy_hygiene import clean_policy_payload, summarize_policy_hygiene
+from policy_forensics import build_policy_forensics
+from policy_cross_probe import probe_enterprise_thresholds
+from deliver_policy_workbook import build_policy_workbook
+from deliver_policy_board import write_policy_board_html
 
 SAMPLE_PATH = pathlib.Path(__file__).resolve().parent.parent / "assets" / "report.example.json"
 
@@ -34,6 +42,50 @@ T_FUZZY = "policy_bigdata_fuzzy_search"
 T_APPROVED_STATS = "policy_bigdata_approved_project_stats"
 T_POLICY_INFO = "policy_bigdata_policy_info"
 T_POLICY_SEARCH = "policy_bigdata_policy_search"
+T_TECH_PROJECT_SEARCH = "policy_bigdata_tech_project_search"
+T_APPROVED_PROJECT_LIST = "policy_bigdata_approved_project_list"
+
+
+def _available_tool_names() -> set[str]:
+    try:
+        if not mcp_client.get_connection_config():
+            return set()
+        return set(mcp_client.tool_names())
+    except Exception:
+        return set()
+
+
+def _safe_filename(name: str) -> str:
+    cleaned = _re.sub(r'[\\/:*?"<>|\s]+', "_", str(name or "").strip()).strip("_")
+    return (cleaned or "目标关键词")[:40]
+
+
+def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> List[Dict[str, str]]:
+    """Produce Policy Matching Workbook (.xlsx) & Subsidy Pool Board HTML (with L3/L4 forensics & opt-in hiding)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    subject = payload.get("subject") or {}
+    ds = payload.get("data_source") or {}
+    en = ds.get("enabled_modules") or {}
+    deep_on = bool(en.get("deep_probe_enabled", True))
+    ext_on = bool(en.get("extended_enabled", True))
+    core = payload.setdefault("core_analysis", {})
+    if "policy_match" not in core:
+        core["policy_match"] = build_policy_match_model(payload, dry_run=bool(ds.get("dry_run")))
+    if "policy_forensics" not in core:
+        core["policy_forensics"] = build_policy_forensics(
+            payload, dry_run=bool(ds.get("dry_run")), deep_probe_enabled=deep_on, extended_enabled=ext_on
+        )
+    safe_name = _safe_filename(str(subject.get("enterprise") or subject.get("keyword") or subject.get("matchKeyword") or "目标政策"))
+    xlsx_path = out_dir / f"政策补贴匹配与申报核验台账_{safe_name}.xlsx"
+    html_path = out_dir / f"政策补贴筛选与申报看板_{safe_name}.html"
+    build_policy_workbook(payload, xlsx_path)
+    write_policy_board_html(payload, html_path)
+    deliverables = [
+        {"kind": "xlsx", "title": "政策补贴匹配与申报核验台账（Excel）", "path": str(xlsx_path)},
+        {"kind": "board_html", "title": "政策补贴筛选与申报核验看板（HTML）", "path": str(html_path)},
+    ]
+    payload["deliverables"] = deliverables
+    return deliverables
 
 
 # --------------------------------------------------------------------------- #
@@ -846,7 +898,13 @@ def build_abstract(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
 # Dry-run sample
 # --------------------------------------------------------------------------- #
 
-def build_dry_run_payload(keyword: str, filters: Mapping[str, Any]) -> Dict[str, Any]:
+def build_dry_run_payload(
+    keyword: str,
+    filters: Mapping[str, Any],
+    *,
+    deep_probe: bool = True,
+    include_extended: bool = True,
+) -> Dict[str, Any]:
     try:
         sample = load_json_file(SAMPLE_PATH)
     except Exception:
@@ -855,9 +913,30 @@ def build_dry_run_payload(keyword: str, filters: Mapping[str, Any]) -> Dict[str,
     enterprise_resolved = {"enterprise": filters.get("enterprise") or "", "resolved": bool(filters.get("enterprise")), "reason": "dry-run"}
     subject = sample.get("subject") or build_subject(keyword, enterprise_resolved, filters)
     subject = {**subject, "keyword": keyword, **{k: v for k, v in filters.items() if v}}
-    core = sample.get("core_analysis") or {}
+    core = copy.deepcopy(sample.get("core_analysis") or {})
+    audits: List[Dict[str, Any]] = []
+    if isinstance(core.get("search_records"), list):
+        cleaned_sr, aud_sr = clean_policy_payload(core["search_records"], dataset="政策检索(样例)", kind="policy")
+        core["search_records"] = cleaned_sr
+        audits.append(aud_sr)
+    if not include_extended:
+        core.pop("tech_projects_ext", None)
+        core.pop("approved_projects_ext", None)
+    data_hygiene = summarize_policy_hygiene(audits)
     metrics = sample.get("metrics") or []
-    return apply_content_review(_assemble(subject, core, metrics, dry_run=True))
+    report = apply_content_review(_assemble(subject, core, metrics, dry_run=True))
+    report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
+    report["data_source"]["enabled_modules"] = {
+        "deep_probe_enabled": bool(deep_probe),
+        "extended_enabled": bool(include_extended),
+    }
+    report.setdefault("core_analysis", {})["policy_forensics"] = build_policy_forensics(
+        report,
+        dry_run=True,
+        deep_probe_enabled=bool(deep_probe),
+        extended_enabled=bool(include_extended),
+    )
+    return synthesize_policy_conclusions(report)
 
 
 # --------------------------------------------------------------------------- #
@@ -989,7 +1068,16 @@ def apply_content_review(report: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 @paid_call_scope
-def build_payload(keyword: str, filters: Mapping[str, Any], page_size: int, max_pages: int = 1) -> Dict[str, Any]:
+def build_payload(
+    keyword: str,
+    filters: Mapping[str, Any],
+    page_size: int,
+    max_pages: int = 1,
+    *,
+    include_extended: bool = False,
+    deep_probe: bool = False,
+    probe_top: int = 10,
+) -> Dict[str, Any]:
     if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
         raise ValueError("max_pages 必须为正整数")
     # 1. 政策检索（关键词驱动，始终执行）
@@ -1009,6 +1097,12 @@ def build_payload(keyword: str, filters: Mapping[str, Any], page_size: int, max_
     )
     search_total = _safe_total(search) if isinstance(search, dict) else None
 
+    # First-step MCP data hygiene (before aggregation/forensics/deliverables)
+    hygiene_audits: List[Dict[str, Any]] = []
+    if not _is_api_error(search):
+        search, h_search = clean_policy_payload(search, dataset="政策检索", kind="policy")
+        hygiene_audits.append(h_search)
+
     # 2. 立项项目统计（企业驱动，仅在提供 --enterprise 时执行）
     approved: Any = {}
     enterprise_resolved: Dict[str, Any] = {"enterprise": "", "resolved": False, "reason": "未提供企业主体"}
@@ -1027,12 +1121,51 @@ def build_payload(keyword: str, filters: Mapping[str, Any], page_size: int, max_
 
     subject = build_subject(keyword, enterprise_resolved, filters)
     core = build_core_analysis(approved, search, policy_info, subject)
+
+    ext_products: List[Dict[str, str]] = []
+    if include_extended:
+        avail = _available_tool_names()
+        if T_TECH_PROJECT_SEARCH in avail and keyword:
+            tech_raw = _safe_call(T_TECH_PROJECT_SEARCH, {"name": keyword, "pageIndex": 1, "pageSize": min(page_size or 10, 10)})
+            if isinstance(tech_raw, dict) and not _is_api_error(tech_raw):
+                tech_raw, h_tech = clean_policy_payload(tech_raw, dataset="科技项目搜索", kind="tech_project")
+                hygiene_audits.append(h_tech)
+                core["tech_projects_ext"] = tech_raw
+                ext_products.append({"name": "科技项目搜索", "product_id": "66e2d2ca428a1f4cd69c10db"})
+        if T_APPROVED_PROJECT_LIST in avail and enterprise_resolved.get("resolved") and enterprise_resolved.get("enterprise"):
+            app_raw = _safe_call(T_APPROVED_PROJECT_LIST, {"matchKeyword": enterprise_resolved["enterprise"], "keywordType": "name", "pageIndex": 1, "pageSize": min(page_size or 10, 10)})
+            if isinstance(app_raw, dict) and not _is_api_error(app_raw):
+                app_raw, h_app = clean_policy_payload(app_raw, dataset="获批项目明细", kind="approved")
+                hygiene_audits.append(h_app)
+                core["approved_projects_ext"] = app_raw
+                ext_products.append({"name": "企业获批项目明细", "product_id": "66c702b725f04ab44cd24c8f"})
+
+    data_hygiene = summarize_policy_hygiene(hygiene_audits)
     metrics = build_metrics(approved if isinstance(approved, dict) else {}, search_total)
     # --- Enterprise profile enrichment (from fuzzy_search) ---
     _enrich_metrics_with_profile(metrics, enterprise_resolved.get("record") if isinstance(enterprise_resolved, dict) else None)
     _derive_core_metrics(metrics, core if isinstance(core, dict) else {}, subject)
     report = apply_content_review(_assemble(subject, core, metrics, dry_run=False))
-    return attach_pagination(report, {"政策检索": search})
+    if ext_products:
+        report.setdefault("data_source", {}).setdefault("products", []).extend(ext_products)
+    report = attach_pagination(report, {"政策检索": search})
+
+    probe_res: Optional[Dict[str, Any]] = None
+    if deep_probe and probe_top > 0 and enterprise_resolved.get("resolved") and enterprise_resolved.get("enterprise"):
+        probe_res = probe_enterprise_thresholds(enterprise_resolved["enterprise"])
+    report.setdefault("core_analysis", {})["policy_forensics"] = build_policy_forensics(
+        report,
+        probe_result=probe_res,
+        dry_run=False,
+        deep_probe_enabled=bool(deep_probe),
+        extended_enabled=bool(include_extended),
+    )
+    report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
+    report["data_source"]["enabled_modules"] = {
+        "deep_probe_enabled": bool(deep_probe),
+        "extended_enabled": bool(include_extended),
+    }
+    return synthesize_policy_conclusions(report)
 
 
 # --------------------------------------------------------------------------- #
@@ -1053,6 +1186,10 @@ def main() -> None:
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
+    parser.add_argument("--probe-top", type=int, default=10, help="L4跨资质/专利MCP核验企业门槛参数上限（默认10）")
+    parser.add_argument("--no-deep-probe", action="store_true", help="禁用L4跨资质/专利MCP企业门槛核验（交付物自动隐藏对应板块）")
+    parser.add_argument("--basic-only", action="store_true", help="仅调用基础政策检索工具，不探测科技项目与获批项目明细扩展接口（交付物自动隐藏扩展板块）")
+    parser.add_argument("--no-deliverables", action="store_true", help="跳过生成政策匹配 Excel 与看板 HTML")
     args = parser.parse_args()
 
     filters = {
@@ -1068,17 +1205,39 @@ def main() -> None:
             die("--max-pages 必须为正整数")
 
     if args.dry_run:
-        payload = build_dry_run_payload(args.keyword, filters)
+        payload = build_dry_run_payload(
+            args.keyword,
+            filters,
+            deep_probe=not args.no_deep_probe,
+            include_extended=not args.basic_only,
+        )
     else:
-        payload = build_payload(args.keyword, filters, args.page_size, args.max_pages)
+        payload = build_payload(
+            args.keyword,
+            filters,
+            args.page_size,
+            args.max_pages,
+            include_extended=not args.basic_only,
+            deep_probe=not args.no_deep_probe,
+            probe_top=max(0, args.probe_top),
+        )
 
     payload = prepare_draft(payload)
+
+    if not args.no_deliverables:
+        deliv_dir = None
+        if args.report_output:
+            deliv_dir = pathlib.Path(args.report_output).expanduser().parent
+        elif args.output:
+            deliv_dir = pathlib.Path(args.output).expanduser().parent
+        if deliv_dir is not None:
+            generate_deliverables(payload, deliv_dir)
 
     if args.output:
         out = pathlib.Path(args.output).expanduser()
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json_dumps(payload, pretty=True), encoding="utf-8")
-        print_json({"ok": True, "json": str(out), "dry_run": args.dry_run})
+        print_json({"ok": True, "json": str(out), "dry_run": args.dry_run, "deliverables": payload.get("deliverables", [])})
     else:
         print_json(payload)
 
