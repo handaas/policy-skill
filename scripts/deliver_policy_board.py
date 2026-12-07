@@ -110,7 +110,7 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
         kpis.append({
             "label": "L4 资质/发明门槛核验",
             "value": f"高企 {fk.get('hitech_count', 0)} / 发明 {inv_l if inv_l is not None else '-'}",
-            "hint": f"荣誉资质 {fk.get('honor_count', 0)} 项（跨资质/专利MCP）",
+            "hint": f"荣誉资质 {fk.get('honor_count', 0)} 项（资质与专利实证核验）",
         })
     kpi_html = "".join(
         f'<div class="kpi"><div class="kl">{_esc(k["label"])}</div>'
@@ -119,7 +119,7 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
         for k in kpis
     )
     disc_html = '<div class="notice">' + "".join(f'<div>• {_esc(d)}</div>' for d in model.get("disclosures") or []) + "</div>"
-    hygiene_bar = f'<div class="hygiene-bar"><strong>MCP 首步数据质检：</strong>{_esc(hygiene_text)}</div>' if hygiene_text else ""
+    hygiene_bar = f'<div class="hygiene-bar"><strong>首步数据核查：</strong>{_esc(hygiene_text)}</div>' if hygiene_text else ""
 
     # L3 Urgency Queue + Theme Clusters
     u_rows = "".join(
@@ -154,13 +154,13 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
                 f'<td>{_esc(x["alignment_note"])}</td></tr>'
                 for x in align
             )
-            l4_body = f'<table><thead><tr><th>前置门槛类别</th><th>跨MCP企业实证事实</th><th>对照与复核建议</th></tr></thead><tbody>{a_rows}</tbody></table>'
+            l4_body = f'<table><thead><tr><th>前置门槛类别</th><th>企业资质与专利实证事实</th><th>对照与复核建议</th></tr></thead><tbody>{a_rows}</tbody></table>'
         else:
-            msg = "未提供可解析的企业主体（--enterprise），跳过企业资质与专利门槛对照。" if not tp.get("probed") else "已穿透资质与专利 MCP，暂未检出对应记录。"
+            msg = "未提供可解析的企业主体（--enterprise），跳过企业资质与专利门槛对照。" if not tp.get("probed") else "已完成资质与专利实证核验，暂未检出对应记录。"
             l4_body = f'<p style="margin:0;color:var(--muted);font-size:12.5px;">{_esc(msg)}</p>'
         l4_html = (
             '<div class="card">'
-            '<div class="panel-title">L4 跨资质/专利 MCP 企业申报门槛对照（高企 / 专精特新 / 发明专利）</div>'
+            '<div class="panel-title">L4 企业申报门槛实证对照（高企 / 专精特新 / 发明专利）</div>'
             f'{l4_body}</div>'
         )
 

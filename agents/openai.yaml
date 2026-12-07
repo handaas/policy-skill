@@ -1,4 +1,9 @@
 interface:
-  display_name: "政策大数据与补贴匹配池"
-  short_description: "基于 HandaaS 政策大数据 MCP，产出 4-Sheet 政策与科技项目匹配台账 Excel、申报核验看板 HTML 及标准报告。"
-  default_prompt: "使用 $policy-report 围绕「政策关键词」匹配科技项目与立项明细，产出 4-Sheet 核验 Excel、看板 HTML 与三件套。"
+  display_name: "国家与地方政策研判与申报匹配（V2）"
+  short_description: "V2 高质量交付物驱动：国家与地方政策研判与申报匹配（单一旗舰双态看板 + 领域 Office + IM 速报 + A4 PDF）"
+  default_prompt: >-
+    严格执行 policy-skill V2 三步脚本闭环：
+    1) 视情况轻量澄清（带(推荐)项）；
+    2) 运行 python3 <SKILL_DIR>/scripts/collect_data.py 采集清洗并输出 data.json；
+    3) 结合 data.json 编写可选 ai_insights.json 深化研判；
+    4) 运行 python3 <SKILL_DIR>/scripts/build_deliverables.py 编译单一旗舰双态 HTML、领域 Office、IM 速报与可选 PDF，确保 verify_gate.py 返回 ok:true（严禁产出旧版 report.html/report.md 或甩锅文案）。

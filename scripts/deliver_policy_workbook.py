@@ -160,7 +160,7 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
         kpi_rows.append([
             "L4 资质/专利核验",
             f"高企 {fk.get('hitech_count', 0)} / 荣誉 {fk.get('honor_count', 0)} / 发明授权 {fk.get('invention_lic') if fk.get('invention_lic') is not None else '-'}",
-            "跨资质与专利 MCP 企业门槛实证对照",
+            "企业资质与专利门槛实证对照",
         ])
     r = _table(ws1, r + 1, ["指标名称", "当前值", "口径说明"], kpi_rows, [24, 28, 54], wrap_cols={3})
     ws1.cell(r, 1, "二、获批层级、归口与 L3 政府层级/主题分布").font = _SEC_FONT
@@ -241,14 +241,14 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
         r5 = _banner(
             ws5,
             3,
-            f"{ent_lbl} · L4 跨资质/专利 MCP 申报门槛对照（高企/专精特新/发明专利）",
+            f"{ent_lbl} · L4 申报门槛实证对照（高企/专精特新/发明专利）",
             "客观核对公开资质证书与专利存量，仅作前置条件线索对照，严禁承诺申报通过或获批资金。",
         )
         align_rows = [[x["threshold"], x["enterprise_fact"], x["alignment_note"]] for x in (forensics.get("threshold_alignment") or [])]
-        empty_l4 = "未传入有效 --enterprise 企业主体，当前仅完成关键词政策检索。" if not tp.get("probed") else "已穿透资质与专利 MCP，暂无可对照条目。"
+        empty_l4 = "未传入有效 --enterprise 企业主体，当前仅完成关键词政策检索。" if not tp.get("probed") else "已完成资质与专利实证核验，暂无可对照条目。"
         r5 = _table(
             ws5, r5,
-            ["政策常见前置门槛", "跨MCP检出企业事实", "对照与复核提示"],
+            ["政策常见前置门槛", "实证检出企业事实", "对照与复核提示"],
             align_rows,
             [26, 48, 52],
             wrap_cols={2, 3},
@@ -256,7 +256,7 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
         )
         honors = list(tp.get("honors") or [])
         if honors:
-            ws5.cell(r5, 1, "跨MCP检出荣誉资质明细").font = _SEC_FONT
+            ws5.cell(r5, 1, "实证检出荣誉资质明细").font = _SEC_FONT
             _table(
                 ws5, r5 + 1,
                 ["荣誉资质名称", "认定级别 / 机关", "有效期参考"],
