@@ -451,7 +451,7 @@ def build_metrics(approved: Mapping[str, Any], search_total: Any) -> List[Dict[s
     total_text = _text(search_total) if search_total is not None else "-"
     total_hint = "本次政策检索命中条数"
     if total_text.replace(",", "") in ("10000", "10000.0"):
-        total_hint += "；上游返回 10000，可能为结果上限，按部分结果处理"
+        total_hint += "；公开记录总量达到 10000，可能为结果上限，按部分结果处理"
     metrics.append({"label": "政策检索结果", "value": total_text, "hint": total_hint})
     return [m for m in metrics if m.get("value") not in ("", None, "-")]
 
@@ -461,7 +461,7 @@ def build_caliber(subject: Mapping[str, Any]) -> Dict[str, Any]:
     if subject.get("enterprise"):
         parts.append(f"；立项项目统计按企业主体“{subject.get('enterprise')}”匹配")
     products = [item["name"] for item in _requested_product_rows(subject)]
-    limit = "数据来自政策公开数据库；少量字段可能存在更新延迟。检索总数可能受上游上限影响（例如返回 10000 条时按部分结果处理）；政策发布/申报指南不等同于企业符合条件或已获资助。"
+    limit = "数据来自政策公开数据库；少量字段可能存在更新延迟。检索总数可能受公开检索上限影响（例如返回 10000 条时按部分结果处理）；政策发布/申报指南不等同于企业符合条件或已获资助。"
     if subject.get("enterprise_blocked_reason"):
         limit += f" 企业主体未唯一解析（{subject.get('enterprise_blocked_reason')}），未执行企业立项统计；政策关键词检索仍为独立范围。"
     return {
@@ -602,7 +602,7 @@ def build_core_analysis(approved: Any, search: Any, policy_info: Any, subject: M
     keyword_freq_rows = _policy_keyword_freq_rows(title_confirmed_unique_items)
     monthly_trend_rows = _policy_monthly_trend_rows(title_confirmed_unique_items)
     relevance_summary = {
-        "上游总数": total if total is not None else "-",
+        "公开记录总量": total if total is not None else "-",
         "纳入样本数": len(search_rows),
         "标题确认样本数（含重复）": sum(1 for r in search_rows if r.get("相关性") == "标题确认"),
         "标题确认去重样本数": len(title_confirmed_unique_items),
@@ -619,8 +619,8 @@ def build_core_analysis(approved: Any, search: Any, policy_info: Any, subject: M
         {"key": "type_dist", "title": "政策类型分布", "kind": "pie", "note": "仅按标题确认且去重的归纳样本统计政策类型", "chart": {"name": "政策类型", "value": "数量", "donut": True}, "columns": [("政策类型", "政策类型"), ("数量", "数量")]},
         {"key": "keyword_freq", "title": "政策文本高频词", "kind": "bar", "note": "仅对标题确认且去重样本的正文做固定词表机械计数；同义词未合并，不能等同于政策主题", "chart": {"name": "主题词", "value": "出现次数", "orient": "v"}, "columns": [("主题词", "主题词"), ("出现次数", "出现次数")]},
         {"key": "monthly_trend", "title": "政策发布时间趋势", "kind": "line", "note": "仅按标题确认且去重样本的发布月份统计", "chart": {"x": "月份", "y": "政策数量", "area": True}, "columns": [("月份", "月份"), ("政策数量", "政策数量")]},
-        {"key": "relevance_summary", "title": "检索相关性校验", "kind": "kv", "note": "保留上游 total；主题聚合仅使用标题确认且按标题+机构+日期去重的归纳样本，正文命中仅作线索"},
-        {"key": "search_records", "title": "政策检索明细", "kind": "table", "note": f"上游命中 {total if total is not None else '未知'} 条；本次归纳 {len(search_rows)} 条，标题确认相关去重样本 {len(title_confirmed_unique_items)} 条",
+        {"key": "relevance_summary", "title": "检索相关性校验", "kind": "kv", "note": "保留公开记录总量；主题聚合仅使用标题确认且按标题+机构+日期去重的归纳样本，正文命中仅作线索"},
+        {"key": "search_records", "title": "政策检索明细", "kind": "table", "note": f"公开记录命中 {total if total is not None else '未知'} 条；本次归纳 {len(search_rows)} 条，标题确认相关去重样本 {len(title_confirmed_unique_items)} 条",
          "columns": [("政策标题", "政策标题"), ("发布机构", "发布机构"), ("地区", "地区"), ("政策类型", "政策类型"), ("发布日期", "发布日期"), ("相关性", "相关性"), ("命中位置", "命中位置"), ("重复标记", "重复标记")]},
     ]
     # A type distribution under an explicit type filter is tautological
@@ -862,16 +862,16 @@ def build_insights(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
                     if part:
                         regions.add(part)
         region_clause = f"，覆盖地区 {len(regions)} 个" if regions else ""
-        cap_clause = "（可能为上游结果上限）" if str(search_total).replace(",", "") in ("10000", "10000.0") else ""
+        cap_clause = "（可能为公开检索结果上限）" if str(search_total).replace(",", "") in ("10000", "10000.0") else ""
         if unverified_rows and not evaluated_rows:
-            evidence = f"上游命中 {search_total} 条{cap_clause}；本页列示 {len(search_rows)} 条记录，但来源未包含本地相关性校验结果，标题确认样本数与地区覆盖无法核实（相关性未评估，保持未知）。"
-            interpretation = "来源记录未提供相关性校验结果，无法区分标题确认与正文线索；报告未重新执行语义匹配，缺失评估保持未知，不推断为零值；上游总数未经本地相关性过滤，也可能受接口上限影响，不外推政策适用范围、申报资格或补贴金额。"
+            evidence = f"公开记录命中 {search_total} 条{cap_clause}；本页列示 {len(search_rows)} 条记录，但来源未包含本地相关性校验结果，标题确认样本数与地区覆盖无法核实（相关性未评估，保持未知）。"
+            interpretation = "来源记录未提供相关性校验结果，无法区分标题确认与正文线索；报告未重新执行语义匹配，缺失评估保持未知，不推断为零值；公开记录总量未经本地相关性过滤，也可能受接口上限影响，不外推政策适用范围、申报资格或补贴金额。"
         elif unverified_rows:
-            evidence = f"上游命中 {search_total} 条{cap_clause}；本页经校验的标题确认且去重样本 {len(relevant_rows)} 条{region_clause}；另有 {len(unverified_rows)} 条未包含相关性校验结果，未计入确认或否定样本。"
-            interpretation = "来源记录中部分样本未提供相关性校验结果，无法判定其相关性，未按零值或未命中处理；上游总数未经本地相关性过滤，也可能受接口上限影响；正文命中仅作为待复核线索，只能基于已校验的标题确认样本做描述，不外推政策适用范围、申报资格或补贴金额。"
+            evidence = f"公开记录命中 {search_total} 条{cap_clause}；本页经校验的标题确认且去重样本 {len(relevant_rows)} 条{region_clause}；另有 {len(unverified_rows)} 条未包含相关性校验结果，未计入确认或否定样本。"
+            interpretation = "来源记录中部分样本未提供相关性校验结果，无法判定其相关性，未按零值或未命中处理；公开记录总量未经本地相关性过滤，也可能受接口上限影响；正文命中仅作为待复核线索，只能基于已校验的标题确认样本做描述，不外推政策适用范围、申报资格或补贴金额。"
         else:
-            evidence = f"上游命中 {search_total} 条{cap_clause}；本页经校验的标题确认且去重样本 {len(relevant_rows)} 条{region_clause}。"
-            interpretation = "上游总数未经本地相关性过滤，也可能受接口上限影响；正文命中仅作为待复核线索，只能基于标题确认样本做描述，不外推政策适用范围、申报资格或补贴金额。"
+            evidence = f"公开记录命中 {search_total} 条{cap_clause}；本页经校验的标题确认且去重样本 {len(relevant_rows)} 条{region_clause}。"
+            interpretation = "公开记录总量未经本地相关性过滤，也可能受接口上限影响；正文命中仅作为待复核线索，只能基于标题确认样本做描述，不外推政策适用范围、申报资格或补贴金额。"
         insights.append({
             "feature": "政策匹配广度",
             "evidence": evidence,
@@ -900,7 +900,7 @@ def build_abstract(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
     if metrics:
         kv = "、".join(f"{m['label']} {m['value']}" for m in metrics[:5])
         parts.append(f"关键指标包括：{kv}。")
-    parts.append("检索聚合仅使用归纳样本中标题确认且按稳定字段去重的样本；正文命中仅保留为待复核线索，上游 total 原样保留，分布与趋势不作因果解释。")
+    parts.append("检索聚合仅使用归纳样本中标题确认且按稳定字段去重的样本；正文命中仅保留为待复核线索，公开记录总量原样保留，分布与趋势不作因果解释。")
     return "".join(parts)
 
 
@@ -1050,9 +1050,9 @@ def apply_content_review(report: Mapping[str, Any]) -> Dict[str, Any]:
             spec["title"] = "政策文本高频词"
             spec["note"] = "仅对标题确认且去重样本的正文做固定词表机械计数；同义词未合并，不能等同于政策主题"
         elif key == "relevance_summary":
-            spec["note"] = note.replace("上游 total", "上游总数")
+            spec["note"] = note.replace("上游 total", "公开记录总量")
         elif key == "search_records" and "10000" in note and "上限" not in note:
-            spec["note"] = note + "；上游返回 10000，可能为结果上限"
+            spec["note"] = note + "；公开记录总量达到 10000，可能为结果上限"
 
     metrics: List[Dict[str, Any]] = []
     for metric in out.get("metrics") or []:
@@ -1060,7 +1060,7 @@ def apply_content_review(report: Mapping[str, Any]) -> Dict[str, Any]:
             continue
         item = dict(metric)
         if item.get("label") == "政策检索结果" and str(item.get("value", "")).replace(",", "") in ("10000", "10000.0"):
-            item["hint"] = "本次政策检索命中条数；上游返回 10000，可能为结果上限，按部分结果处理"
+            item["hint"] = "本次政策检索命中条数；公开记录总量达到 10000，可能为结果上限，按部分结果处理"
         metrics.append(item)
     _derive_core_metrics(metrics, core, subject)
     out["metrics"] = metrics
@@ -1196,8 +1196,8 @@ def main() -> None:
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
-    parser.add_argument("--probe-top", type=int, default=10, help="L4跨资质/专利MCP核验企业门槛参数上限（默认10）")
-    parser.add_argument("--no-deep-probe", action="store_true", help="禁用L4跨资质/专利MCP企业门槛核验（交付物自动隐藏对应板块）")
+    parser.add_argument("--probe-top", type=int, default=10, help="企业资质与专利门槛核验上限（默认10）")
+    parser.add_argument("--no-deep-probe", action="store_true", help="禁用企业资质与专利门槛核验（交付物自动省略对应板块）")
     parser.add_argument("--basic-only", action="store_true", help="仅调用基础政策检索工具，不探测科技项目与获批项目明细扩展接口（交付物自动隐藏扩展板块）")
     parser.add_argument("--no-deliverables", action="store_true", help="跳过生成政策匹配 Excel 与看板 HTML")
     args = parser.parse_args()

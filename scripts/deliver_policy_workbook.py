@@ -154,22 +154,22 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
         if ext_on or "扩展" not in str(k.get("label") or "")
     ]
     fk = forensics.get("summary_kpis") or {}
-    kpi_rows.append(["L3 政府层级主力", fk.get("top_gov_level", "-"), "按发文机构与地区归纳的政府层级结构"])
-    kpi_rows.append(["L3 主力激励主题", fk.get("top_theme", "-"), "政策/项目资助主题聚类首项"])
+    kpi_rows.append(["政府层级主力", fk.get("top_gov_level", "-"), "按发文机构与地区归纳的政府层级结构"])
+    kpi_rows.append(["主力激励主题", fk.get("top_theme", "-"), "政策/项目资助主题聚类首项"])
     if deep_on:
         kpi_rows.append([
-            "L4 资质/专利核验",
+            "资质/专利门槛核验",
             f"高企 {fk.get('hitech_count', 0)} / 荣誉 {fk.get('honor_count', 0)} / 发明授权 {fk.get('invention_lic') if fk.get('invention_lic') is not None else '-'}",
             "企业资质与专利门槛实证对照",
         ])
     r = _table(ws1, r + 1, ["指标名称", "当前值", "口径说明"], kpi_rows, [24, 28, 54], wrap_cols={3})
-    ws1.cell(r, 1, "二、获批层级、归口与 L3 政府层级/主题分布").font = _SEC_FONT
+    ws1.cell(r, 1, "二、获批层级、归口与政府层级/主题分布").font = _SEC_FONT
     sub_rows = (
         [["企业获批层级", row["level"], row["count"]] for row in model["level_dist"]]
         + [["归口部门", row["agency"], row["count"]] for row in model["agency_stat"]]
         + [["年度获批", row["year"], row["count"]] for row in model["year_stat"]]
-        + [["政策发文层级(L3)", row["level"], f"{row['count']}（约 {row['share_pct']}%）"] for row in (forensics.get("gov_level_split") or [])]
-        + [["资助主题聚类(L3)", row["theme"], row["count"]] for row in (forensics.get("theme_clusters") or [])]
+        + [["政策发文层级", row["level"], f"{row['count']}（约 {row['share_pct']}%）"] for row in (forensics.get("gov_level_split") or [])]
+        + [["资助主题聚类", row["theme"], row["count"]] for row in (forensics.get("theme_clusters") or [])]
     )
     _table(ws1, r + 1, ["统计维度", "分类/机构/年份/主题", "数量/占比"], sub_rows, [22, 42, 20], center_cols={1, 3})
     ws1.freeze_panes = "A8"
@@ -200,7 +200,7 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
             [34, 22, 16, 18, 22, 26],
             wrap_cols={1, 6}, empty_msg="当前关键词未命中科技项目目录线索。",
         )
-    ws3.cell(r3, 1, "申报紧迫度倒计时队列（L3 窗口分级）").font = _SEC_FONT
+    ws3.cell(r3, 1, "申报紧迫度倒计时队列（窗口分级）").font = _SEC_FONT
     r3 = _table(
         ws3, r3 + 1,
         ["窗口状态分级", "政策/项目名称", "发布/归口部门", "截止日期", "倒计时参考", "跟进建议"],
@@ -241,7 +241,7 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
         r5 = _banner(
             ws5,
             3,
-            f"{ent_lbl} · L4 申报门槛实证对照（高企/专精特新/发明专利）",
+            f"{ent_lbl} · 申报门槛实证对照（高企/专精特新/发明专利）",
             "客观核对公开资质证书与专利存量，仅作前置条件线索对照，严禁承诺申报通过或获批资金。",
         )
         align_rows = [[x["threshold"], x["enterprise_fact"], x["alignment_note"]] for x in (forensics.get("threshold_alignment") or [])]

@@ -66,7 +66,7 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
     if forensics.get("gov_level_split"):
         charts.append(
             _chart_block(
-                "政策发文政府层级分布（L3）",
+                "政策发文政府层级分布",
                 "pie",
                 {"type": "pie", "donut": True, "data": [{"name": r["level"], "value": r["count"]} for r in forensics["gov_level_split"]]},
             )
@@ -104,11 +104,11 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
 
     fk = forensics.get("summary_kpis") or {}
     kpis = [k for k in (model.get("kpis") or []) if ext_on or "扩展" not in str(k.get("label") or "")]
-    kpis.append({"label": "L3 政府层级主力", "value": str(fk.get("top_gov_level", "-")), "hint": f"主力激励主题：{fk.get('top_theme', '-')}"})
+    kpis.append({"label": "政府层级主力", "value": str(fk.get("top_gov_level", "-")), "hint": f"主力激励主题：{fk.get('top_theme', '-')}"})
     if deep_on:
         inv_l = fk.get("invention_lic")
         kpis.append({
-            "label": "L4 资质/发明门槛核验",
+            "label": "资质/发明门槛核验",
             "value": f"高企 {fk.get('hitech_count', 0)} / 发明 {inv_l if inv_l is not None else '-'}",
             "hint": f"荣誉资质 {fk.get('honor_count', 0)} 项（资质与专利实证核验）",
         })
@@ -135,7 +135,7 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
     )
     l3_html = (
         '<div class="card">'
-        '<div class="panel-title">L3 申报窗口期紧迫度与资助主题聚类</div>'
+        '<div class="panel-title">申报窗口期紧迫度与资助主题聚类</div>'
         f'<div style="margin-bottom:10px;">{theme_chips or "<span style=color:var(--muted)>暂无主题聚类</span>"}</div>'
         '<table><thead><tr><th>窗口状态</th><th>政策/项目标题</th><th>机构</th><th>截止日期</th><th>倒计时</th><th>跟进建议</th></tr></thead>'
         f'<tbody>{u_rows or "<tr><td colspan=6 style=color:#64748b;>当前未命中带窗口期的政策条目。</td></tr>"}</tbody></table>'
@@ -160,7 +160,7 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
             l4_body = f'<p style="margin:0;color:var(--muted);font-size:12.5px;">{_esc(msg)}</p>'
         l4_html = (
             '<div class="card">'
-            '<div class="panel-title">L4 企业申报门槛实证对照（高企 / 专精特新 / 发明专利）</div>'
+            '<div class="panel-title">企业申报门槛实证对照（高企 / 专精特新 / 发明专利）</div>'
             f'{l4_body}</div>'
         )
 

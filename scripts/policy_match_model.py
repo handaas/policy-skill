@@ -126,7 +126,7 @@ def build_policy_match_model(payload: Mapping[str, Any], *, dry_run: bool = Fals
 
     disclosures: List[str] = [
         "【严禁兜底或承诺补贴】所有匹配政策与科技项目清单均标注“待核验/需按主管部门当期申报指南复核”，严禁声称必然通过审核或确定可获得财政资金。",
-        "高频词统计为固定词表机械计数（同义词未合并），政策检索命中总数若达 10000 常为上游检索截断上限。",
+        "高频词统计为固定词表机械计数（同义词未合并），政策检索命中总数若达 10000 常为公开检索截断上限。",
     ]
     if dry_run or ds.get("dry_run"):
         disclosures.append("当前为 dry-run 样例模式，明细条与获批清单扩展接口需通过非 dry-run 实测取得。")

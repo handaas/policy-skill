@@ -105,7 +105,7 @@ def _pagination_gate(report: Mapping[str, Any]) -> Dict[str, Any]:
 
 def _detail_conf(sample_n: int, gate: Mapping[str, Any], *, is_stats: bool = False, is_l4: bool = False) -> Tuple[str, float]:
     if is_l4:
-        return "高置信(跨源核验)", 1.0
+        return "高置信(多维交叉核对)", 1.0
     if is_stats:
         return "高置信(全量统计)", 0.95
     trunc = gate.get("truncated") or []
@@ -113,7 +113,7 @@ def _detail_conf(sample_n: int, gate: Mapping[str, Any], *, is_stats: bool = Fal
         return f"中置信(样本{sample_n}条)", 0.85
     if trunc and sample_n > 0:
         lbl, f, t = trunc[0]
-        return f"样本观察({f}/{t}条，建议--max-pages 5)", 0.68
+        return f"样本观察({f}/{t}条，可扩样复核)", 0.68
     if sample_n > 0:
         return f"样本观察(样本{sample_n}条)", 0.72
     return "线索观察(待补采)", 0.60
@@ -216,7 +216,7 @@ def _apply_conclusions(
             extra_bits.append(consolidated_limit_note)
         if gate["small_truncated"]:
             lbl, f, t = gate["truncated"][0]
-            gate_txt = f"采样边界提示：{lbl}当前仅采集 {f}/{t} 条，明细级规律标注为「样本观察」，如需全量统计请使用 --max-pages 5 或更高预算。"
+            gate_txt = f"采样边界提示：{lbl}当前仅采集 {f}/{t} 条，明细级规律标注为「样本观察」，如需全量统计可扩大分页采样范围复核。"
             if "采样边界提示" not in str(caliber.get("limit") or ""):
                 extra_bits.append(gate_txt)
         if extra_bits:
@@ -237,21 +237,29 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
     if open_q:
         conf, cs = _detail_conf(len(uq), gate)
         out.append(_mk(
-            "高关注", conf, cs, "L3申报窗口紧急排期",
+            "高关注", conf, cs, "申报窗口排期提醒",
             f"当前命中 {len(open_q)} 条开放中/即将截止申报窗口，首条：「{open_q[0].get('title', '-')[:36]}」（{open_q[0].get('agency', '-')}）",
             f"共排期 {len(uq)} 条政策/科技项目，主导层级 {fk.get('top_gov_level', '-')}",
-            "立即对照属地主管部门当期指南核验截止日与排他条款（严禁默认符合申报条件）",
+            "立即对照属地主管部门当期申报指南核验截止日、资助条件与排他条款",
         ))
 
     align = list(f.get("threshold_alignment") or [])
     if align and f.get("deep_probe_enabled"):
         conf, cs = _detail_conf(len(align), gate, is_l4=True)
         facts = "；".join(f"{a.get('threshold')}：{a.get('enterprise_fact')}" for a in align[:3])
+        has_ht = any("检出" in str(a.get("enterprise_fact") or "") and "未检出" not in str(a.get("enterprise_fact") or "") for a in align if "高新技术" in str(a.get("threshold") or ""))
+        has_pat = any("专利总数" in str(a.get("enterprise_fact") or "") and "未获取" not in str(a.get("enterprise_fact") or "") for a in align if "专利" in str(a.get("threshold") or ""))
+        if has_ht and has_pat:
+            align_act = "结合已检出的高新技术企业证书与发明专利储备优先匹配对应科技专项，并按梯度评估专精特新等未覆盖资质"
+        elif has_ht or has_pat:
+            align_act = "优先围绕已具备的单项资质/专利条件匹配专项资金，并核实其他门槛证书是否登记在子公司名下"
+        else:
+            align_act = "暂未检出高企或专利公开记录，建议先核实证书是否归属关联主体或补齐基础资质认定后再申报门槛类专项"
         out.append(_mk(
-            "核心发现", conf, cs, "L4企业资质与专利申报门槛对齐",
-            facts[:180],
-            "跨 qualification-mcp 与 patent-mcp 实时核验高企、荣誉与发明专利底座",
-            "围绕已具备的高企与发明专利硬性门槛优先匹配对应专项资金，对专精特新等未覆盖资质规划梯度培育",
+            "核心发现", conf, cs, "企业资质与专利申报门槛核对",
+            facts,
+            "对照公开资质证书与专利统计记录核对政策申报前置条件",
+            align_act,
         ))
 
     mmap = {m.get("label"): m.get("value") for m in (report.get("metrics") or []) if isinstance(m, Mapping)}
@@ -259,7 +267,7 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
         top_m = "、".join(f"{k} {v}" for k, v in list(mmap.items())[:3])
         conf, cs = _detail_conf(0, gate, is_stats=True)
         out.append(_mk(
-            "核心发现", conf, cs, "L3历史立项与政策主题分布",
+            "核心发现", conf, cs, "历史立项与政策主题分布",
             f"政策与历史立项概览：{top_m}（主导层级 {fk.get('top_gov_level', '-')}）",
             f"主题聚类覆盖 {len(f.get('theme_clusters') or [])} 大申报方向",
             "结合已立项公开记录做重复资助查重，优先申报尚未获取的国家级/省级专项",
