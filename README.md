@@ -16,7 +16,7 @@
    按当前环境规范安装到实际包含 SKILL.md 的目录；保留已有配置，不默认全局注册。
 2. 使用旷湖 SKILL 平台在线 MCP：配置 POLICY_MCP_URL（默认地址 https://mcp.handaas.com/policy/policy_bigdata，平台返回地址优先）；不部署本地 MCP，不索要 INTEGRATOR_ID / SECRET_ID / SECRET_KEY。
 3. 将下方提供的完整 POLICY_MCP_TOKEN 仅作为本 Skill 专属环境变量 POLICY_MCP_TOKEN 注入运行 Python 的进程，不要配置或复用其他共享或跨 Skill 令牌变量；环境变量必须真正到达该进程，原样保留逗号等字符，不拆分、不解码、不放进 URL、不手动加 Bearer，不写入仓库、README、SKILL.md、示例配置、报告或终端历史，也不回显 Token 或原始鉴权错误。
-4. 按本指引正式执行真实查询：使用 collect_data.py --build 按业务场景生成 Word 专报（.docx）、结构化 data.json，并通过 verify_gate.py 完成交付质量验收。安装依赖后在 Skill 目录运行 scripts/install_charts.py 校验离线 ECharts 5.5.0（隔离网络可用 --from-dir 指定本地资源目录），生成离线图表需要 Node.js，Word 高清图谱嵌入需本机可用 Chromium / Chrome / Edge。
+4. 按本指引正式执行真实查询：使用 collect_data.py --build 按业务场景生成 Word 专报（.docx）、结构化 data.json，并通过 verify_gate.py 完成交付质量验收。安装依赖后在 Skill 目录运行 scripts/install_charts.py 校验离线 ECharts（隔离网络可用 --from-dir 指定本地资源目录），生成离线图表需要 Node.js，Word 高清图谱嵌入需本机可用 Chromium / Chrome / Edge。
 5. 仅返回脱敏结果：安装目录、服务连接与工具元数据状态、真实查询数据范围与交付文件路径；缺少地址或 Token 时明确指出缺失项。
 
 POLICY_MCP_TOKEN：<在此粘贴本人在旷湖 SKILL 平台获取的 policy-skill 专属完整 Token>
@@ -33,13 +33,13 @@ export POLICY_MCP_URL="https://mcp.handaas.com/policy/policy_bigdata"
 export POLICY_MCP_TOKEN="<你的专属令牌>"
 ```
 
-独立检出时从 Skill 根目录运行同一组命令，路径去掉前面的 `policy-skill/` 前缀即可。隔离网络可用 `python3 scripts/install_charts.py --from-dir <本地图表资源目录>` 校验并安装 ECharts 5.5.0 及许可证；图表生成和成品查看均支持离线。
+独立检出时从 Skill 根目录运行同一组命令，路径去掉前面的 `policy-skill/` 前缀即可。隔离网络可用 `python3 scripts/install_charts.py --from-dir <本地图表资源目录>` 校验并安装 ECharts 及许可证；图表生成和成品查看均支持离线。
 
 > **令牌安全提示**：专属 `POLICY_MCP_TOKEN` 由你妥善保管，仅通过受控环境变量或客户端密钥设置注入，**切勿提交到 Git 代码仓库、写入 URL、日志或对话记录中**；如发生泄露请立即轮换。
 
 ## 运行环境与接入说明
 
-- **运行依赖**：Python 3.10+（核心依赖见 [requirements.txt](requirements.txt)）；Node.js（推荐当前 LTS，用于本地 ECharts 5.5.0 静态 SVG 预渲染及 HTML 内联脚本校验；查看已生成成品无需 Node.js）；Word 专报依赖 `python-docx` 与 `Pillow`（本地生成 A4 场景封面插图），2x 高清图表通过 Playwright Chromium 或本机 Chrome / Edge 确定性软件渲染；若尚未安装浏览器，可执行 `python3 -m playwright install chromium`。
+- **运行依赖**：Python 3.10+（核心依赖见 [requirements.txt](requirements.txt)）；Node.js（推荐当前 LTS，用于本地 ECharts 静态 SVG 预渲染及 HTML 内联脚本校验；查看已生成成品无需 Node.js）；Word 专报依赖 `python-docx` 与 `Pillow`（本地生成 A4 场景封面插图），2x 高清图表通过 Playwright Chromium 或本机 Chrome / Edge 确定性软件渲染；若尚未安装浏览器，可执行 `python3 -m playwright install chromium`。
 - **远程在线接入（推荐）**：在运行 Python 的进程中注入 `POLICY_MCP_URL` 与 `POLICY_MCP_TOKEN`；客户端直接读取进程环境变量，不从 Skill 目录配置文件读取密钥。接入后可运行 `python3 scripts/validate_config.py --allow-placeholders` 与 `python3 scripts/mcp_client.py ping` 核验连通与工具元数据。
 - **本地 STDIO 联调（可选）**：未配置远程 URL 时，通过 `scripts/mcp_server_wrapper.py` 自动拉起相邻仓库 `handaas-mcp-server` 下的专属服务；网关凭据保留在服务端 `.env` 中（可用 `HANDAAS_MCP_SERVER_ROOT` 与 `HANDAAS_UNIFIED_ENV` 指定路径），本 Skill 不读取、不复制、不打印密钥。
 - **查询边界与质量口径**：传入 `--dry-run` 仅使用离线样例验证链路、不消耗接口额度；省略 `--dry-run` 且连接配置就绪时将发起真实业务查询。所有示例命令中的 `output/` 路径均为本机输出目录，不包含在远端 Git 仓库中；`data.json` 在 `data_source.quality_report` 中分列章节覆盖率（`section_coverage_pct`）、各范围明细覆盖（`detail_coverage`）与字段完整率（`field_completeness`），并在 `data_source.call_usage` 记录调用统计与 `BILLING_UNKNOWN` 保护状态；分页与断点环境变量支持 `HANDAAS_TAIL_PAGES`（0–10，调整满足条件时的尾页补采上限）、`HANDAAS_STRATIFIED_PAGES=1`（超百页大样本场景按位置分段抽样）、`HANDAAS_CHECKPOINT_BATCH`（同自然日同条件复用已校验分页断点，存放在本机 `output/.page-checkpoints/`）。
@@ -69,7 +69,7 @@ python3 policy-skill/scripts/collect_data.py \
 python3 policy-skill/scripts/collect_data.py \
   --enterprise "科大讯飞股份有限公司" \
   --keyword "人工智能" \
-  --output-dir policy-skill/output/v2/policy_ai_iflytek \
+  --output-dir policy-skill/output/policy_ai_iflytek \
   --build
 
 # 场景 B：可申报资金项目精准匹配与倒计时排期（grant_match）
@@ -78,7 +78,7 @@ python3 policy-skill/scripts/collect_data.py \
   --enterprise "科大讯飞股份有限公司" \
   --keyword "人工智能" \
   --min-grant "50" \
-  --output-dir policy-skill/output/v2/policy_grant_match_iflytek \
+  --output-dir policy-skill/output/policy_grant_match_iflytek \
   --build
 
 # 场景 C：区域产业政策全景追踪与重点政策全文精读（region_policy，无需单企业）
@@ -87,13 +87,13 @@ python3 policy-skill/scripts/collect_data.py \
   --keyword "低空经济" \
   --address "广东省" \
   --pub-start "2025-01-01" \
-  --output-dir policy-skill/output/v2/policy_region_gd_lowalt \
+  --output-dir policy-skill/output/policy_region_gd_lowalt \
   --build
 
 # 场景 D：多企业政策立项、荣誉资质与专利实力横向对标（compare）
 python3 policy-skill/scripts/collect_data.py \
   --compare "科大讯飞股份有限公司,中科寒武纪科技股份有限公司,杭州海康威视数字技术股份有限公司" \
-  --output-dir policy-skill/output/v2/policy_compare_ai \
+  --output-dir policy-skill/output/policy_compare_ai \
   --build
 ```
 
@@ -105,15 +105,15 @@ python3 policy-skill/scripts/collect_data.py \
 
 ```bash
 python3 policy-skill/scripts/build_deliverables.py \
-  --input policy-skill/output/v2/policy_ai_iflytek/data.json \
-  --output-dir policy-skill/output/v2/policy_ai_iflytek
+  --input policy-skill/output/policy_ai_iflytek/data.json \
+  --output-dir policy-skill/output/policy_ai_iflytek
 
-python3 policy-skill/scripts/verify_gate.py policy-skill/output/v2/policy_ai_iflytek
+python3 policy-skill/scripts/verify_gate.py policy-skill/output/policy_ai_iflytek
 ```
 
-## 交付物清单（V3 统一规范）
+## 交付物清单
 
-全场景严格交付以下 2 项文件（零 `.html` / `.xlsx` / `.md` / `.pdf` 冗余文件），并通过 `verify_gate.py` 内置 V3 交付检查：
+全场景严格交付以下 2 项文件（零 `.html` / `.xlsx` / `.md` / `.pdf` 冗余文件），并通过 `verify_gate.py` 内置交付质量校验：
 
 | 交付物类型 | 适用场景 | 用途说明 |
 | --- | --- | --- |
@@ -134,9 +134,9 @@ policy-skill/
 │   └── mcp-tools-reference.md     # MCP 工具参考 — policy-mcp-server
 └── scripts/
     ├── collect_data.py            # 数据采集、清洗、建模与 data.json 生成
-    ├── build_deliverables.py      # 按 V3 场景清单离线编译交付物
-    ├── verify_gate.py             # V3 交付物结构、图文、零截断与防泄露门禁
-    ├── install_charts.py          # 离线 ECharts 5.5.0 校验与安装
+    ├── build_deliverables.py      # 按场景清单离线编译交付物
+    ├── verify_gate.py             # 交付物结构、图文、零截断与防泄露门禁
+    ├── install_charts.py          # 离线 ECharts 校验与安装
     ├── mcp_client.py              # 专属单域 MCP 客户端
     ├── validate_config.py         # 环境与配置自检
     └── mcp_server_wrapper.py      # 本地 STDIO 服务安全启动器
