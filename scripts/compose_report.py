@@ -26,22 +26,27 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence
 def render_html(payload): return ''
 def render_markdown(payload): return ''
 def html_to_pdf(h, p): return None
-# V2 compatibility guard: legacy V1 report.html/report.md renderer removed.
-def render_html(payload): return ''
-def render_markdown(payload): return ''
-def html_to_pdf(h, p): return None
 
 
-
-from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, die, json_dumps, load_json_file, paid_call_scope, print_json
+from common import adaptive_tail_pages, billing_unconfirmed
+from policy_windows import DateWindow, append_policy_sampling_note, parse_date_windows, validate_date_windows
+from policy_windows import collect_policy_pages as _collect_detail_pages
+from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, large_page_plan, die, json_dumps, load_json_file, paid_call_scope, print_json
 import mcp_client
 from policy_conclusions import synthesize_policy_conclusions
 def prepare_draft(payload): return payload
 
 from policy_match_model import build_policy_match_model
-from policy_hygiene import clean_policy_payload, summarize_policy_hygiene
+from policy_hygiene import clean_policy_payload, normalize_region_json, summarize_policy_hygiene
 from policy_forensics import build_policy_forensics
 from policy_cross_probe import probe_enterprise_thresholds
+from policy_scenarios import (
+    build_grant_match_payload,
+    build_policy_compare_payload,
+    build_region_policy_payload,
+    get_scenario_meta,
+    resolve_scenario_mode,
+)
 from deliver_policy_workbook import build_policy_workbook
 from deliver_policy_board import write_policy_board_html
 
@@ -71,28 +76,43 @@ def _safe_filename(name: str) -> str:
 
 
 def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> List[Dict[str, str]]:
-    """Produce Policy Matching Workbook (.xlsx) & Subsidy Pool Board HTML (with L3/L4 forensics & opt-in hiding)."""
+    """Produce V3 Institutional Word Report (.docx) for all policy-skill modes (no retired HTML/Excel/MD/PDF)."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    subject = payload.get("subject") or {}
-    ds = payload.get("data_source") or {}
-    en = ds.get("enabled_modules") or {}
-    deep_on = bool(en.get("deep_probe_enabled", True))
-    ext_on = bool(en.get("extended_enabled", True))
+    mode = resolve_scenario_mode(payload)
+    meta = get_scenario_meta(mode)
     core = payload.setdefault("core_analysis", {})
-    if "policy_match" not in core:
-        core["policy_match"] = build_policy_match_model(payload, dry_run=bool(ds.get("dry_run")))
-    if "policy_forensics" not in core:
-        core["policy_forensics"] = build_policy_forensics(
-            payload, dry_run=bool(ds.get("dry_run")), deep_probe_enabled=deep_on, extended_enabled=ext_on
+    subj = payload.get("subject") or {}
+    ds = payload.get("data_source") or {}
+
+    if mode in ("grant_match", "region_policy", "compare"):
+        sub_obj = core.get("grant_match") or core.get("region_policy") or core.get("policy_compare") or {}
+        raw_name = str(
+            sub_obj.get("subject_name")
+            or subj.get("enterprise")
+            or subj.get("keyword")
+            or subj.get("matchKeyword")
+            or "政策分析"
         )
-    safe_name = _safe_filename(str(subject.get("enterprise") or subject.get("keyword") or subject.get("matchKeyword") or "目标政策"))
-    xlsx_path = out_dir / f"政策补贴匹配与申报核验台账_{safe_name}.xlsx"
-    html_path = out_dir / f"政策补贴筛选与申报看板_{safe_name}.html"
-    build_policy_workbook(payload, xlsx_path)
-    write_policy_board_html(payload, html_path)
+    else:
+        en = ds.get("enabled_modules") or {}
+        deep_on = bool(en.get("deep_probe_enabled", True))
+        ext_on = bool(en.get("extended_enabled", True))
+        if "policy_match" not in core:
+            core["policy_match"] = build_policy_match_model(payload, dry_run=bool(ds.get("dry_run")))
+        if "policy_forensics" not in core:
+            core["policy_forensics"] = build_policy_forensics(
+                payload, dry_run=bool(ds.get("dry_run")), deep_probe_enabled=deep_on, extended_enabled=ext_on
+            )
+        raw_name = str(subj.get("enterprise") or subj.get("keyword") or subj.get("matchKeyword") or "目标政策")
+
+    safe_name = _safe_filename(raw_name)
+    docx_path = out_dir / f"{meta['docx_prefix']}_{safe_name}.docx"
+    from deliver_policy_scenarios import build_policy_scenario_docx
+    from report_layout_flow import apply_institutional_docx_flow
+    build_policy_scenario_docx(payload, docx_path)
+    apply_institutional_docx_flow(docx_path, payload)
     deliverables = [
-        {"kind": "xlsx", "title": "政策补贴匹配与申报核验台账（Excel）", "path": str(xlsx_path)},
-        {"kind": "board_html", "title": "政策补贴筛选与申报核验看板（HTML）", "path": str(html_path)},
+        {"kind": "docx", "title": f"{meta['docx_prefix']}（Word）", "path": str(docx_path)},
     ]
     payload["deliverables"] = deliverables
     return deliverables
@@ -218,6 +238,9 @@ def _int(value: Any) -> Optional[int]:
 def _safe_call(tool: str, arguments: Dict[str, Any]) -> Any:
     try:
         result = call_tool_once(mcp_client.call_tool, tool, arguments)
+        pending = billing_unconfirmed(result)
+        if pending:
+            return pending
         # Detect API error responses (405, etc.) and return error marker
         if _is_api_error(result):
             return {"_error": "API错误", "_raw": result}
@@ -620,7 +643,10 @@ def build_core_analysis(approved: Any, search: Any, policy_info: Any, subject: M
         {"key": "keyword_freq", "title": "政策文本高频词", "kind": "bar", "note": "仅对标题确认且去重样本的正文做固定词表机械计数；同义词未合并，不能等同于政策主题", "chart": {"name": "主题词", "value": "出现次数", "orient": "v"}, "columns": [("主题词", "主题词"), ("出现次数", "出现次数")]},
         {"key": "monthly_trend", "title": "政策发布时间趋势", "kind": "line", "note": "仅按标题确认且去重样本的发布月份统计", "chart": {"x": "月份", "y": "政策数量", "area": True}, "columns": [("月份", "月份"), ("政策数量", "政策数量")]},
         {"key": "relevance_summary", "title": "检索相关性校验", "kind": "kv", "note": "保留公开记录总量；主题聚合仅使用标题确认且按标题+机构+日期去重的归纳样本，正文命中仅作线索"},
-        {"key": "search_records", "title": "政策检索明细", "kind": "table", "note": f"公开记录命中 {total if total is not None else '未知'} 条；本次归纳 {len(search_rows)} 条，标题确认相关去重样本 {len(title_confirmed_unique_items)} 条",
+        {"key": "search_records", "title": "政策检索明细", "kind": "table", "note": (
+            (f"公开记录命中 {total} 条" if total is not None else "公开记录总量待核实")
+            + f"；本次归纳 {len(search_rows)} 条，标题确认相关去重样本 {len(title_confirmed_unique_items)} 条"
+        ),
          "columns": [("政策标题", "政策标题"), ("发布机构", "发布机构"), ("地区", "地区"), ("政策类型", "政策类型"), ("发布日期", "发布日期"), ("相关性", "相关性"), ("命中位置", "命中位置"), ("重复标记", "重复标记")]},
     ]
     # A type distribution under an explicit type filter is tautological
@@ -851,7 +877,7 @@ def build_insights(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
         r for r in evaluated_rows
         if _row_relevance(r) == "标题确认" and r.get("重复标记") != "重复样本"
     ]
-    if search_total and search_rows:
+    if search_rows:
         regions = set()
         for r in relevant_rows:
             rg = r.get("地区")
@@ -863,14 +889,16 @@ def build_insights(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
                         regions.add(part)
         region_clause = f"，覆盖地区 {len(regions)} 个" if regions else ""
         cap_clause = "（可能为公开检索结果上限）" if str(search_total).replace(",", "") in ("10000", "10000.0") else ""
+        count_clause = (f"公开记录命中 {search_total} 条{cap_clause}"
+                        if search_total not in (None, "", "-") else "公开记录总量待核实")
         if unverified_rows and not evaluated_rows:
-            evidence = f"公开记录命中 {search_total} 条{cap_clause}；本页列示 {len(search_rows)} 条记录，但来源未包含本地相关性校验结果，标题确认样本数与地区覆盖无法核实（相关性未评估，保持未知）。"
+            evidence = f"{count_clause}；本页列示 {len(search_rows)} 条记录，但来源未包含本地相关性校验结果，标题确认样本数与地区覆盖无法核实（相关性未评估，保持未知）。"
             interpretation = "来源记录未提供相关性校验结果，无法区分标题确认与正文线索；报告未重新执行语义匹配，缺失评估保持未知，不推断为零值；公开记录总量未经本地相关性过滤，也可能受接口上限影响，不外推政策适用范围、申报资格或补贴金额。"
         elif unverified_rows:
-            evidence = f"公开记录命中 {search_total} 条{cap_clause}；本页经校验的标题确认且去重样本 {len(relevant_rows)} 条{region_clause}；另有 {len(unverified_rows)} 条未包含相关性校验结果，未计入确认或否定样本。"
+            evidence = f"{count_clause}；本页经校验的标题确认且去重样本 {len(relevant_rows)} 条{region_clause}；另有 {len(unverified_rows)} 条未包含相关性校验结果，未计入确认或否定样本。"
             interpretation = "来源记录中部分样本未提供相关性校验结果，无法判定其相关性，未按零值或未命中处理；公开记录总量未经本地相关性过滤，也可能受接口上限影响；正文命中仅作为待复核线索，只能基于已校验的标题确认样本做描述，不外推政策适用范围、申报资格或补贴金额。"
         else:
-            evidence = f"公开记录命中 {search_total} 条{cap_clause}；本页经校验的标题确认且去重样本 {len(relevant_rows)} 条{region_clause}。"
+            evidence = f"{count_clause}；本页经校验的标题确认且去重样本 {len(relevant_rows)} 条{region_clause}。"
             interpretation = "公开记录总量未经本地相关性过滤，也可能受接口上限影响；正文命中仅作为待复核线索，只能基于标题确认样本做描述，不外推政策适用范围、申报资格或补贴金额。"
         insights.append({
             "feature": "政策匹配广度",
@@ -1082,28 +1110,37 @@ def build_payload(
     keyword: str,
     filters: Mapping[str, Any],
     page_size: int,
-    max_pages: int = 1,
+    max_pages: Optional[int] = None,
     *,
     include_extended: bool = False,
     deep_probe: bool = False,
     probe_top: int = 10,
+    date_windows: Optional[List[DateWindow]] = None,
 ) -> Dict[str, Any]:
-    if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
+    if max_pages is not None and (isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1):
         raise ValueError("max_pages 必须为正整数")
+    page_limit = max_pages if max_pages is not None else 6
+    tail_pages = adaptive_tail_pages() if max_pages is None else 0
     # 1. 政策检索（关键词驱动，始终执行）
+    norm_addr = normalize_region_json(filters.get("address")) if filters.get("address") else None
     search_args: Dict[str, Any] = {
         "matchKeyword": keyword,
         "pnType": filters.get("pn_type") or "全部",
-        "pageSize": page_size,
+        "pageSize": min(max(page_size or 20, 1), 50),
     }
     if filters.get("agency"):
         search_args["agency"] = filters["agency"]
-    if filters.get("address"):
-        search_args["address"] = filters["address"]
-    search = collect_detail_pages(
+    if norm_addr:
+        search_args["address"] = norm_addr
+    if filters.get("pub_start"):
+        search_args["policyPubStartTime"] = filters["pub_start"]
+    if filters.get("pub_end"):
+        search_args["policyPubEndTime"] = filters["pub_end"]
+    search = _collect_detail_pages(
         _safe_call, T_POLICY_SEARCH, search_args,
         get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error,
-        max_pages=max_pages,
+        max_pages=page_limit, page_plan=large_page_plan if not deep_probe else None,
+        tail_pages=tail_pages, windows=date_windows,
     )
     search_total = _safe_total(search) if isinstance(search, dict) else None
 
@@ -1133,18 +1170,44 @@ def build_payload(
     core = build_core_analysis(approved, search, policy_info, subject)
 
     ext_products: List[Dict[str, str]] = []
+    pagination_sources: Dict[str, Any] = {"政策检索": search}
     if include_extended:
         avail = _available_tool_names()
         if T_TECH_PROJECT_SEARCH in avail and keyword:
-            tech_raw = _safe_call(T_TECH_PROJECT_SEARCH, {"name": keyword, "pageIndex": 1, "pageSize": min(page_size or 10, 10)})
-            if isinstance(tech_raw, dict) and not _is_api_error(tech_raw):
+            tech_args: Dict[str, Any] = {"name": keyword, "projectProgress": "申报中", "pageSize": 50}
+            if norm_addr:
+                tech_args["region"] = norm_addr
+            tech_raw = collect_detail_pages(
+                _safe_call, T_TECH_PROJECT_SEARCH, tech_args,
+                get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error,
+                max_pages=min(page_limit, 2),
+                tail_pages=tail_pages,
+            )
+            remaining = page_limit - tech_raw["_pagination"]["pages_fetched"]
+            if remaining > 0 and tech_raw.get("billing_status") != "unconfirmed" and not _first_list(tech_raw):
+                tech_args.pop("projectProgress", None)
+                tech_raw = collect_detail_pages(
+                    _safe_call, T_TECH_PROJECT_SEARCH, tech_args,
+                    get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error,
+                    max_pages=min(remaining, 2),
+                )
+            if tech_raw.get("billing_status") == "unconfirmed" or not _is_api_error(tech_raw):
+                pagination_sources["科技项目搜索"] = tech_raw
+            if not _is_api_error(tech_raw):
                 tech_raw, h_tech = clean_policy_payload(tech_raw, dataset="科技项目搜索", kind="tech_project")
                 hygiene_audits.append(h_tech)
                 core["tech_projects_ext"] = tech_raw
                 ext_products.append({"name": "科技项目搜索", "product_id": "66e2d2ca428a1f4cd69c10db"})
         if T_APPROVED_PROJECT_LIST in avail and enterprise_resolved.get("resolved") and enterprise_resolved.get("enterprise"):
-            app_raw = _safe_call(T_APPROVED_PROJECT_LIST, {"matchKeyword": enterprise_resolved["enterprise"], "keywordType": "name", "pageIndex": 1, "pageSize": min(page_size or 10, 10)})
+            app_raw = collect_detail_pages(
+                _safe_call, T_APPROVED_PROJECT_LIST,
+                {"matchKeyword": enterprise_resolved["enterprise"], "keywordType": "name", "pageSize": 50},
+                get_rows=_first_list, get_total=_safe_total, is_error=_is_api_error,
+                max_pages=page_limit,
+                tail_pages=tail_pages,
+            )
             if isinstance(app_raw, dict) and not _is_api_error(app_raw):
+                pagination_sources["企业获批立项明细"] = app_raw
                 app_raw, h_app = clean_policy_payload(app_raw, dataset="获批项目明细", kind="approved")
                 hygiene_audits.append(h_app)
                 core["approved_projects_ext"] = app_raw
@@ -1152,13 +1215,19 @@ def build_payload(
 
     data_hygiene = summarize_policy_hygiene(hygiene_audits)
     metrics = build_metrics(approved if isinstance(approved, dict) else {}, search_total)
+    paging = search.get("_pagination") or {}
+    if paging.get("limit_reached"):
+        metrics.append({
+            "label": "政策明细样本", "value": f"{paging['rows_scanned']:,} 条",
+            "hint": f"来源总量显示上限 {paging['display_limit']:,} 条，整体总量待核实。",
+        })
     # --- Enterprise profile enrichment (from fuzzy_search) ---
     _enrich_metrics_with_profile(metrics, enterprise_resolved.get("record") if isinstance(enterprise_resolved, dict) else None)
     _derive_core_metrics(metrics, core if isinstance(core, dict) else {}, subject)
     report = apply_content_review(_assemble(subject, core, metrics, dry_run=False))
     if ext_products:
         report.setdefault("data_source", {}).setdefault("products", []).extend(ext_products)
-    report = attach_pagination(report, {"政策检索": search})
+    report = attach_pagination(report, pagination_sources)
 
     probe_res: Optional[Dict[str, Any]] = None
     if deep_probe and probe_top > 0 and enterprise_resolved.get("resolved") and enterprise_resolved.get("enterprise"):
@@ -1175,7 +1244,9 @@ def build_payload(
         "deep_probe_enabled": bool(deep_probe),
         "extended_enabled": bool(include_extended),
     }
-    return synthesize_policy_conclusions(report)
+    report = synthesize_policy_conclusions(report)
+    append_policy_sampling_note(report, search, "政策检索")
+    return report
 
 
 # --------------------------------------------------------------------------- #
@@ -1184,53 +1255,121 @@ def build_payload(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Compose a policy big-data report via the policy MCP.")
-    parser.add_argument("--keyword", required=True, help="政策关键词（政策法规/申报指南/公示公告关键词）")
-    parser.add_argument("--enterprise", default=None, help="可选企业全称，用于启用立项项目统计（关键词将自动模糊补全）")
+    parser.add_argument("--mode", choices=("default", "grant_match", "region_policy", "compare"), default="default", help="业务场景模式：default / grant_match / region_policy / compare")
+    parser.add_argument("--compare", default=None, help="多企业对标模式：以逗号分隔的 2–5 家企业名称（自动启用 compare 模式）")
+    parser.add_argument("--keyword", default=None, help="政策关键词（政策法规/申报指南/科技项目关键词；compare 模式可省略）")
+    parser.add_argument("--enterprise", default=None, help="可选企业全称，用于启用立项项目统计或 grant_match 申报匹配")
     parser.add_argument("--pn-type", default="全部", help="政策类型：全部 / 申报指南 / 公示公开 / 其他政策")
     parser.add_argument("--agency", default=None, help="可选发布机构过滤")
-    parser.add_argument("--address", default=None, help="可选地区过滤，例如 [[\"福建省\"]] 或 [[\"国家部委\"]]；以 JSON 字符串传入")
+    parser.add_argument("--address", "--region", dest="address", default=None, help="可选地区过滤，支持 '广东省'、'广东省,深圳市' 或 '[[\"广东省\"]]'")
+    parser.add_argument("--pub-start", default=None, help="政策发布起始日期（格式 YYYY-MM-DD，如 2025-01-01）")
+    parser.add_argument("--pub-end", default=None, help="政策发布结束日期（格式 YYYY-MM-DD）")
+    parser.add_argument("--policy-date-strata", help="按发布时间分层取样，范围用 YYYY-MM-DD:YYYY-MM-DD，以逗号分隔")
+    parser.add_argument("--min-grant", default="50", help="grant_match 高额资助基准门槛（万元，字符串如 50）")
     parser.add_argument("--policy-id", default=None, help="可选政策 id，用于查询政策详情")
-    parser.add_argument("--page-size", type=int, default=10, help="政策检索明细分页大小（最多 50）")
-    parser.add_argument("--max-pages", type=int, default=1, help="政策检索明细最多付费翻页数（默认 1；仅在明确需要更多结论/证据时增大）")
-    parser.add_argument("--dry-run", action="store_true", help="不调用真实 MCP，使用样例数据组装报告骨架")
+    parser.add_argument("--page-size", type=int, default=20, help="政策检索明细分页大小（最多 50）")
+    parser.add_argument("--max-pages", type=int, help="单个明细范围的分页上限")
+    parser.add_argument("--dry-run", action="store_true", help="不调用真实数据接口，使用样例数据组装报告骨架")
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
-    parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
+    parser.add_argument("--report-output", help="同时输出报告目录")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
     parser.add_argument("--probe-top", type=int, default=10, help="企业资质与专利门槛核验上限（默认10）")
     parser.add_argument("--no-deep-probe", action="store_true", help="禁用企业资质与专利门槛核验（交付物自动省略对应板块）")
-    parser.add_argument("--basic-only", action="store_true", help="仅调用基础政策检索工具，不探测科技项目与获批项目明细扩展接口（交付物自动隐藏扩展板块）")
-    parser.add_argument("--no-deliverables", action="store_true", help="跳过生成政策匹配 Excel 与看板 HTML")
+    parser.add_argument("--basic-only", action="store_true", help="仅调用基础政策检索工具，不探测科技项目与获批项目明细扩展接口")
+    parser.add_argument("--no-deliverables", action="store_true", help="跳过生成交付物")
     args = parser.parse_args()
 
-    filters = {
-        "enterprise": args.enterprise,
-        "pn_type": args.pn_type,
-        "agency": args.agency,
-        "address": args.address,
-        "policy_id": args.policy_id,
-    }
+    mode = args.mode
+    if args.compare:
+        mode = "compare"
 
     if not args.dry_run:
         if args.max_pages is not None and args.max_pages < 1:
             die("--max-pages 必须为正整数")
 
-    if args.dry_run:
-        payload = build_dry_run_payload(
+    date_windows = []
+    if args.policy_date_strata is not None:
+        if mode in ("compare", "region_policy"):
+            parser.error("--policy-date-strata 适用于默认政策检索和 grant_match")
+        try:
+            date_windows = parse_date_windows(args.policy_date_strata)
+            default_budget = 2 if mode == "grant_match" else 6
+            validate_date_windows(date_windows, args.max_pages if args.max_pages is not None else default_budget,
+                                  args.pub_start, args.pub_end)
+        except ValueError as exc:
+            parser.error(str(exc))
+
+    if mode == "compare":
+        raw_list = args.compare or args.enterprise or ""
+        ents = [x.strip() for x in _re.split(r"[,，;；]+", raw_list) if x.strip()]
+        if len(ents) < 2:
+            die("compare 模式请通过 --compare 传入至少 2 家企业（逗号分隔）")
+        payload = build_policy_compare_payload(
+            ents,
+            max_pages=args.max_pages if args.max_pages is not None else 6,
+            dry_run=args.dry_run,
+            safe_call=None if args.dry_run else _safe_call,
+        )
+    elif mode == "grant_match":
+        if not args.enterprise:
+            die("grant_match 模式请提供 --enterprise 企业全称")
+        kw = args.keyword or "人工智能"
+        payload = build_grant_match_payload(
+            args.enterprise,
+            kw,
+            address=args.address,
+            min_grant=str(args.min_grant or "50"),
+            max_pages=args.max_pages,
+            date_windows=date_windows,
+            pub_start=args.pub_start,
+            pub_end=args.pub_end,
+            policy_page_size=min(max(args.page_size or 20, 1), 50),
+            dry_run=args.dry_run,
+            safe_call=None if args.dry_run else _safe_call,
+        )
+    elif mode == "region_policy":
+        if not args.keyword:
+            die("region_policy 模式请提供 --keyword 产业政策关键词")
+        addr = args.address or "全国"
+        payload = build_region_policy_payload(
             args.keyword,
-            filters,
-            deep_probe=not args.no_deep_probe,
-            include_extended=not args.basic_only,
+            addr,
+            pub_start=args.pub_start or "2025-01-01",
+            pub_end=args.pub_end,
+            max_pages=args.max_pages,
+            dry_run=args.dry_run,
+            safe_call=None if args.dry_run else _safe_call,
         )
     else:
-        payload = build_payload(
-            args.keyword,
-            filters,
-            args.page_size,
-            args.max_pages,
-            include_extended=not args.basic_only,
-            deep_probe=not args.no_deep_probe,
-            probe_top=max(0, args.probe_top),
-        )
+        if not args.keyword:
+            die("请提供 --keyword 政策关键词（或使用 --compare 进行多企业对标）")
+        filters = {
+            "enterprise": args.enterprise,
+            "pn_type": args.pn_type,
+            "agency": args.agency,
+            "address": args.address,
+            "pub_start": args.pub_start,
+            "pub_end": args.pub_end,
+            "policy_id": args.policy_id,
+        }
+        if args.dry_run:
+            payload = build_dry_run_payload(
+                args.keyword,
+                filters,
+                deep_probe=not args.no_deep_probe,
+                include_extended=not args.basic_only,
+            )
+        else:
+            payload = build_payload(
+                args.keyword,
+                filters,
+                args.page_size,
+                args.max_pages,
+                include_extended=not args.basic_only,
+                deep_probe=not args.no_deep_probe,
+                probe_top=max(0, args.probe_top),
+                date_windows=date_windows,
+            )
 
     payload = prepare_draft(payload)
 

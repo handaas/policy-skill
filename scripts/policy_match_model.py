@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Mapping
 
+from policy_hygiene import format_grant_yuan, format_region_text, normalize_level_label, normalize_progress_label
+
 
 def _num(val: Any) -> int:
     if val is None or isinstance(val, bool):
@@ -63,13 +65,25 @@ def _parse_tech_projects(raw: Any) -> List[Dict[str, Any]]:
     for item in items:
         if not isinstance(item, Mapping):
             continue
+        start_t = _text(item.get("declaredStartTime") or item.get("declaredBeginTime"))[:10]
+        end_t = _text(item.get("_norm_deadline") or item.get("declaredEndTime"))[:10]
+        grant_max = item.get("maxGrantMount")
+        grant_min = item.get("minGrantMount")
+        if grant_min not in (None, "", 0, "0") and grant_max not in (None, "", 0, "0"):
+            grant_str = f"{format_grant_yuan(grant_min).replace('最高 ', '')} ~ {format_grant_yuan(grant_max).replace('最高 ', '')}"
+        else:
+            grant_str = format_grant_yuan(grant_max)
+        prog_cn = normalize_progress_label(item.get("projectProgress") or item.get("status")) or "-"
+        lvl_cn = normalize_level_label(item.get("declaredLevel") or item.get("projectLevel"))
         out.append({
             "name": _text(item.get("name") or item.get("projectName") or item.get("title")),
-            "region": _text(item.get("region") or item.get("address")),
+            "region": format_region_text(item.get("region") or item.get("address")),
             "agency": _text(item.get("agency") or item.get("department")),
-            "progress": _text(item.get("projectProgress") or item.get("status")),
-            "grant_range": f"{_text(item.get('minGrantMount'), '不限')} ~ {_text(item.get('maxGrantMount'), '不限')}",
-            "window": f"{_text(item.get('declaredBeginTime'))} ~ {_text(item.get('declaredEndTime'))}",
+            "level": lvl_cn,
+            "progress": prog_cn,
+            "window_status": _text(item.get("_window_status"), prog_cn),
+            "grant_range": grant_str,
+            "window": f"{start_t} ~ {end_t}" if (start_t != "-" or end_t != "-") else "-",
             "match_status": "待核验/需按主管部门当期申报指南复核",
         })
     return out
@@ -134,11 +148,11 @@ def build_policy_match_model(payload: Mapping[str, Any], *, dry_run: bool = Fals
     total_approved = sum(_num(r.get("项目数")) for r in level_dist)
     kpis = [
         {"label": "检索政策关键词", "value": keyword, "hint": f"关联核验主体：{enterprise}"},
-        {"label": "获批项目累计(样本口径)", "value": str(total_approved) if total_approved else "-", "hint": f"国家 {_text(approved_stats.get('国家级项目数'))} / 省 {_text(approved_stats.get('省级项目数'))}"},
-        {"label": "当前页政策命中样本", "value": str(len(policy_rows)), "hint": f"含申报指南 {sum(1 for r in policy_rows if r['ptype']=='申报指南')} 条"},
+        {"label": "获批项目累计(全量统计)", "value": str(total_approved) if total_approved else "-", "hint": f"国家 {_text(approved_stats.get('国家级项目数'))} / 省 {_text(approved_stats.get('省级项目数'))}"},
+        {"label": "纳入政策样本", "value": f"{len(policy_rows)} 条", "hint": f"含申报指南 {sum(1 for r in policy_rows if r['ptype']=='申报指南')} 条"},
     ]
     if ext_on:
-        kpis.append({"label": "科技项目 / 立项扩展", "value": f"{len(tech_ext)} / {len(approved_ext)}", "hint": "科技项目在报检索与获批明细扩展条数"})
+        kpis.append({"label": "科技项目 / 获批立项明细", "value": f"{len(tech_ext)} / {len(approved_ext)}", "hint": "科技项目申报池与企业获批明细全量条数"})
 
     return {
         "keyword": keyword,

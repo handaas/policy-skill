@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""V2 Step 3 — Deliverable Quality Gate for `policy-skill`."""
+"""V3 Step 3 — Deliverable Quality Gate for `policy-skill` (Pure Word .docx + data.json)."""
 from __future__ import annotations
 
 import argparse
 import json
 import pathlib
-import sys
 import re
+import sys
+from typing import Any, Dict, List
+
+from report_layout_flow import has_ordered_insight_copy
 
 _VISIBLE_MCP_RE = re.compile(r"(?:\bMCP\b|[a-z]+(?:-[a-z]+)*-mcp-server)", re.I)
 
@@ -49,14 +52,8 @@ def _find_visible_skill_meta_leaks(text: str) -> List[str]:
     return hits
 
 
-def _strip_html_for_text(html_txt: str) -> str:
-    cleaned = re.sub(r"<script\b[^>]*>.*?</script>", " ", html_txt, flags=re.S | re.I)
-    cleaned = re.sub(r"<style\b[^>]*>.*?</style>", " ", cleaned, flags=re.S | re.I)
-    return re.sub(r"<[^>]+>", " ", cleaned)
-
-from typing import Any, Dict, List
-
 FORBIDDEN_PHRASES = (
+    "数据问题发现以及处理方式",
     "MCP 回数质检与清洗",
     "回数质检与清洗",
     "MCP回数质检与清洗",
@@ -85,7 +82,10 @@ FORBIDDEN_PHRASES = (
     "商业落地抓手",
 )
 
-_VISIBLE_TIER_LEAK_RE = re.compile(r"(?:(?:穿透|核验|核查|投资|股东|关联|风控|传导|取证)\s*[（(]L[1-4][)）]|(?<![A-Za-z0-9/-])L[34](?![店层楼号铺室区座馆期门])(?=[\u4e00-\u9fff]{2}))")
+_VISIBLE_TIER_LEAK_RE = re.compile(
+    r"(?:(?:穿透|核验|核查|投资|股东|关联|风控|传导|取证)\s*[（(]L[1-4][)）]|(?<![A-Za-z0-9/-])L[34](?![店层楼号铺室区座馆期门])(?=[\u4e00-\u9fff]{2}))"
+)
+
 
 def _find_visible_tier_leaks(text: str) -> List[str]:
     if not text:
@@ -102,48 +102,57 @@ def _find_visible_tier_leaks(text: str) -> List[str]:
     return hits
 
 
+RETIRED_FILE_GLOBS = ("*.html", "*.xlsx", "*.md", "*.pdf", "*.pptx")
+
+
 def _check_cross_file_consistency(
     data: Dict[str, Any],
     *,
-    md_text: str,
-    html_text: str,
+    docx_text: str,
     errors: List[str],
     checks: Dict[str, Any],
 ) -> None:
-    """Verify data.json metrics and dry_run flag match rendered Markdown & HTML deliverables."""
+    """Verify data.json metrics and dry_run flag match rendered Word deliverable."""
     ds = data.get("data_source") or {}
     is_dry = bool(ds.get("dry_run"))
-    if not is_dry:
-        if md_text and "样例演练" in md_text:
-            errors.append("速报 Markdown 残留演练占位文本（样例演练），与实采 data.json 不一致")
-        if html_text and "样例演练" in html_text:
-            errors.append("HTML 报告残留演练占位文本（样例演练），与实采 data.json 不一致")
+    if not is_dry and docx_text and "样例演练" in docx_text:
+        errors.append("Word 专报残留演练占位文本（样例演练），与实采 data.json 不一致")
 
     metrics = [m for m in (data.get("metrics") or []) if isinstance(m, dict)]
     checked = 0
     mismatches: List[str] = []
-    if md_text and metrics:
+    if docx_text and metrics:
+        docx_compact = docx_text.replace(",", "")
         for m in metrics:
             lbl = str(m.get("label") or "").strip()
             val = str(m.get("value") or "").strip()
             if not lbl or not val or val in ("-", "0", "0 条", "0 家"):
                 continue
             checked += 1
-            # Check raw value or comma-formatted/stripped number presence in md
             val_compact = val.replace(",", "")
-            md_compact = md_text.replace(",", "")
-            if val not in md_text and val_compact not in md_compact:
+            if val not in docx_text and val_compact not in docx_compact:
                 mismatches.append(f"{lbl}={val}")
             if checked >= 3:
                 break
     checks["cross_file_metrics_checked"] = checked
     if mismatches and checked > 0 and len(mismatches) == checked:
         errors.append(
-            f"速报 Markdown 与 data.json 核心指标不一致（疑似未重新生成旧速报）：{'、'.join(mismatches)}"
+            f"Word 专报与 data.json 核心指标不一致：{'、'.join(mismatches)}"
         )
 
 
-FORBIDDEN_LEGACY_FILES = ("report.html", "report.md")
+def _verify_data_insights_gate(docx_paragraphs: List[str], errors: List[str], checks: Dict[str, Any], data: dict) -> None:
+    """Verify facts and interpretations in the Word report."""
+    joined = "\n".join(docx_paragraphs)
+    from data_insights_engine import INSIGHTS_INSUFFICIENT_NOTICE
+
+    has_dx_di = "数据洞察" in joined and (
+        has_ordered_insight_copy(joined, data)
+        or INSIGHTS_INSUFFICIENT_NOTICE in joined
+    )
+    checks["data_insights_docx_ok"] = has_dx_di
+    if not has_dx_di:
+        errors.append("Word 专报缺少「数据洞察」先事实后判断的条目")
 
 
 def verify_directory(out_dir: pathlib.Path, *, require_ai_insights: bool = False) -> Dict[str, Any]:
@@ -152,141 +161,89 @@ def verify_directory(out_dir: pathlib.Path, *, require_ai_insights: bool = False
     warnings: List[str] = []
     checks: Dict[str, Any] = {}
 
-    for leg in FORBIDDEN_LEGACY_FILES:
-        if (out_dir / leg).is_file():
-            errors.append(f"存在已废除的 V1 历史模板文件：{leg}")
+    # 1. Fail if ANY retired format file exists in out_dir
+    retired_found: List[str] = []
+    for pat in RETIRED_FILE_GLOBS:
+        for f in sorted(out_dir.glob(pat)):
+            if f.is_file():
+                retired_found.append(f.name)
+    checks["retired_files_found"] = retired_found
+    if retired_found:
+        errors.append(f"存在已退场交付物文件（V3 仅允许 .docx + data.json）：{'、'.join(retired_found)}")
 
+    # 2. Required V3 deliverables: data.json + exactly >= 1 .docx
     data_json = out_dir / "data.json"
-    html_files = sorted(p for p in out_dir.glob("*.html") if p.name != "report.html")
-    md_files = sorted(p for p in out_dir.glob("*.md") if p.name != "report.md")
-    xlsx_files = sorted(out_dir.glob("*.xlsx"))
-    docx_files = sorted(out_dir.glob("*.docx"))
-    pptx_files = sorted(out_dir.glob("*.pptx"))
-    pdf_files = sorted(out_dir.glob("*.pdf"))
-
+    docx_files = sorted(p for p in out_dir.glob("*.docx") if p.is_file() and not p.name.startswith("~$"))
     files_found = {
         "data_json": str(data_json) if data_json.is_file() else None,
-        "flagship_html": str(html_files[0]) if html_files else None,
-        "brief_md": str(md_files[0]) if md_files else None,
-        "xlsx": str(xlsx_files[0]) if xlsx_files else None,
         "docx": str(docx_files[0]) if docx_files else None,
-        "pptx": str(pptx_files[0]) if pptx_files else None,
-        "pdf": str(pdf_files[0]) if pdf_files else None,
     }
-    for req_k in ("data_json", "flagship_html", "brief_md", "xlsx"):
-        if not files_found[req_k]:
-            errors.append(f"缺少 V2 必需交付物：{req_k}")
+    if not files_found["data_json"]:
+        errors.append("缺少 V3 必需交付物：data_json")
+    if not files_found["docx"]:
+        errors.append("缺少 V3 必需交付物：docx")
+    if len(docx_files) > 1:
+        errors.append(f"输出目录存在多个 Word 文件（期望仅 1 份）：{'、'.join(p.name for p in docx_files)}")
 
+    # 3. Validate data.json
     data: Dict[str, Any] = {}
+    scenario_mode = "enterprise"
     if data_json.is_file():
         data = json.loads(data_json.read_text(encoding="utf-8"))
         ds = data.get("data_source") or {}
+        core = data.get("core_analysis") or {}
+        scenario_mode = str(
+            ds.get("scenario_mode") or core.get("scenario_mode") or (data.get("subject") or {}).get("mode") or "enterprise"
+        ).strip().lower()
         checks["schema_version"] = data.get("schema_version") or "v2"
+        checks["scenario_mode"] = scenario_mode
         checks["ai_insights_applied"] = bool(ds.get("ai_insights_applied"))
         if require_ai_insights and not checks["ai_insights_applied"]:
             errors.append("未检测到宿主 AI 深度研判注入（ai_insights_applied=false）")
+        deliv_kinds = [str(d.get("kind") or "") for d in (data.get("deliverables") or []) if isinstance(d, dict)]
+        bad_kinds = [k for k in deliv_kinds if k in ("board_html", "html", "xlsx", "brief_md", "md", "pdf", "pptx")]
+        if bad_kinds:
+            errors.append(f"data.json deliverables 字段仍包含已退场格式：{'、'.join(bad_kinds)}")
 
-    if html_files:
-        txt = html_files[0].read_text(encoding="utf-8")
-        checks["html_svg_count"] = txt.count("<svg")
-        checks["html_highlight_count"] = txt.count('class="hl-')
-        if checks["html_svg_count"] < 1:
-            errors.append("旗舰 HTML 未检测到离线内嵌静态 SVG 图表")
-        if checks["html_highlight_count"] < 3:
-            errors.append(f"旗舰 HTML 结论性关键词语义高亮不足（{checks['html_highlight_count']}）")
-        for marker, label in (
-            ("exec-strip", "核心决策研判摘要条"),
-            ("bv-bento-caliber", "正式三段 Bento 口径组件"),
-            ("数据问题发现以及处理方式", "数据问题发现以及处理方式板块"),
-            ("bv-gloss-item", "专业术语注释"),
-            ("@media print", "原生 A4 打印/PDF 排版样式"),
-        ):
-            if marker not in txt:
-                errors.append(f"旗舰 HTML 缺少 {label}（{marker}）")
-        for bad in FORBIDDEN_PHRASES:
-            if bad in txt:
-                errors.append(f"旗舰 HTML 残留禁用旧文案：{bad}")
-        vis_html = _strip_html_for_text(txt)
-        mcp_leaks = _find_visible_mcp_leaks(vis_html)
-        if mcp_leaks:
-            errors.append(f"旗舰 HTML 可见正文残留底层术语 MCP：{'；'.join(mcp_leaks)}")
-        meta_leaks = _find_visible_skill_meta_leaks(vis_html)
-        if meta_leaks:
-            errors.append(f"旗舰 HTML 可见正文残留 Skill 自述/工程元描述：{'；'.join(meta_leaks)}")
-        tier_leaks = _find_visible_tier_leaks(vis_html)
-        if tier_leaks:
-            errors.append(f"HTML 可见正文残留内部层级标签：{'；'.join(tier_leaks)}")
-
-    if md_files:
-        mtxt = md_files[0].read_text(encoding="utf-8")
-        for req in ("口径与边界", "数据范围", "参考依据", "需要注意的点"):
-            if req not in mtxt:
-                errors.append(f"IM 速报缺少正式口径项：{req}")
-        for bad in FORBIDDEN_PHRASES:
-            if bad in mtxt:
-                errors.append(f"IM 速报残留禁用旧文案：{bad}")
-        mcp_leaks = _find_visible_mcp_leaks(mtxt)
-        if mcp_leaks:
-            errors.append(f"IM 速报残留底层术语 MCP：{'；'.join(mcp_leaks)}")
-        meta_leaks = _find_visible_skill_meta_leaks(mtxt)
-        if meta_leaks:
-            errors.append(f"IM 速报残留 Skill 自述/工程元描述：{'；'.join(meta_leaks)}")
-        tier_leaks = _find_visible_tier_leaks(mtxt)
-        if tier_leaks:
-            errors.append(f"文字速报残留内部层级标签：{'；'.join(tier_leaks)}")
-
-    if data:
-        _check_cross_file_consistency(
-            data,
-            md_text=md_files[0].read_text(encoding="utf-8") if md_files else "",
-            html_text=_strip_html_for_text(html_files[0].read_text(encoding="utf-8")) if html_files else "",
-            errors=errors,
-            checks=checks,
-        )
-
-    if xlsx_files:
-        try:
-            import openpyxl
-            wb = openpyxl.load_workbook(xlsx_files[0])
-            checks["excel_sheets"] = len(wb.sheetnames)
-            checks["excel_sheetnames"] = list(wb.sheetnames)
-            if len(wb.sheetnames) < 2:
-                errors.append("Excel 工作表数量过少")
-            x_parts = list(wb.sheetnames)
-            for ws in wb.worksheets:
-                for row in ws.iter_rows(values_only=True):
-                    for cell in row:
-                        if isinstance(cell, str):
-                            x_parts.append(cell)
-            x_joined = "\n".join(x_parts)
-            mcp_leaks = _find_visible_mcp_leaks(x_joined)
-            if mcp_leaks:
-                errors.append(f"Excel 台账残留底层术语 MCP：{'；'.join(mcp_leaks)}")
-            meta_leaks = _find_visible_skill_meta_leaks(x_joined)
-            if meta_leaks:
-                errors.append(f"Excel 台账残留 Skill 自述/工程元描述：{'；'.join(meta_leaks)}")
-            tier_leaks = _find_visible_tier_leaks(x_joined)
-            if tier_leaks:
-                errors.append(f"Excel 台账残留内部层级标签：{'；'.join(tier_leaks)}")
-            for bad in FORBIDDEN_PHRASES:
-                if bad in x_joined:
-                    errors.append(f"Excel 台账残留禁用文案：{bad}")
-        except Exception as exc:
-            errors.append(f"Excel 打开校验失败：{exc}")
-
+    # 4. Validate Word .docx
+    d_joined = ""
+    para_texts: List[str] = []
     if docx_files:
         try:
             import docx
-            d = docx.Document(docx_files[0])
+            d = docx.Document(str(docx_files[0]))
             checks["docx_paragraphs"] = len(d.paragraphs)
             checks["docx_tables"] = len(d.tables)
-            d_parts = [p.text for p in d.paragraphs if p.text]
+            checks["docx_images"] = len(d.inline_shapes)
+
+            if len(d.inline_shapes) < 1:
+                errors.append("Word 专报未嵌入可视化图表图片（docx_images < 1）")
+            if len(d.tables) < 4:
+                errors.append(f"Word 专报结构化表格数过少（{len(d.tables)} < 4）")
+
+            para_texts = [p.text for p in d.paragraphs if p.text]
+            d_parts = list(para_texts)
+            for s in d.sections:
+                for p in list(s.header.paragraphs) + list(s.footer.paragraphs):
+                    if p.text:
+                        d_parts.append(p.text)
             for tb in d.tables:
                 for row in tb.rows:
                     for c in row.cells:
                         if c.text:
                             d_parts.append(c.text)
             d_joined = "\n".join(d_parts)
+
+            # Required appendix & caliber markers
+            for req in ("口径与边界", "数据范围", "参考依据", "需要注意的点", "术语注释"):
+                if req not in d_joined:
+                    errors.append(f"Word 专报缺少必需口径/附录项：{req}")
+
+            # Forbidden phrases & hygiene omission
+            for bad in FORBIDDEN_PHRASES:
+                if bad in d_joined:
+                    errors.append(f"Word 文档残留禁用文案：{bad}")
+
             mcp_leaks = _find_visible_mcp_leaks(d_joined)
             if mcp_leaks:
                 errors.append(f"Word 文档残留底层术语 MCP：{'；'.join(mcp_leaks)}")
@@ -296,42 +253,20 @@ def verify_directory(out_dir: pathlib.Path, *, require_ai_insights: bool = False
             tier_leaks = _find_visible_tier_leaks(d_joined)
             if tier_leaks:
                 errors.append(f"Word 文档残留内部层级标签：{'；'.join(tier_leaks)}")
-            for bad in FORBIDDEN_PHRASES:
-                if bad in d_joined:
-                    errors.append(f"Word 文档残留禁用文案：{bad}")
+
+            _verify_data_insights_gate(d_parts, errors, checks, data=data)
         except Exception as exc:
             errors.append(f"Word DOCX 校验失败：{exc}")
 
-    if pptx_files:
-        try:
-            from pptx import Presentation
-            prs = Presentation(pptx_files[0])
-            checks["pptx_slides"] = len(prs.slides)
-            p_parts: List[str] = []
-            for sl in prs.slides:
-                for sh in sl.shapes:
-                    if sh.has_text_frame and sh.text_frame.text:
-                        p_parts.append(sh.text_frame.text)
-                    if sh.has_table:
-                        for row in sh.table.rows:
-                            for c in row.cells:
-                                if c.text:
-                                    p_parts.append(c.text)
-            p_joined = "\n".join(p_parts)
-            mcp_leaks = _find_visible_mcp_leaks(p_joined)
-            if mcp_leaks:
-                errors.append(f"PPTX 演示文稿残留底层术语 MCP：{'；'.join(mcp_leaks)}")
-            meta_leaks = _find_visible_skill_meta_leaks(p_joined)
-            if meta_leaks:
-                errors.append(f"PPTX 演示文稿残留 Skill 自述/工程元描述：{'；'.join(meta_leaks)}")
-            tier_leaks = _find_visible_tier_leaks(p_joined)
-            if tier_leaks:
-                errors.append(f"PPTX 演示文稿残留内部层级标签：{'；'.join(tier_leaks)}")
-            for bad in FORBIDDEN_PHRASES:
-                if bad in p_joined:
-                    errors.append(f"PPTX 演示文稿残留禁用文案：{bad}")
-        except Exception as exc:
-            errors.append(f"PPTX 校验失败：{exc}")
+    if data and d_joined:
+        _check_cross_file_consistency(data, docx_text=d_joined, errors=errors, checks=checks)
+
+    # Universal V3 30-point Word (.docx) + HTML JS hard-gate (cover, font, insights, appendices, zero leaks)
+    _vg_scripts_dir = str(pathlib.Path(__file__).resolve().parent)
+    if _vg_scripts_dir not in sys.path:
+        sys.path.insert(0, _vg_scripts_dir)
+    from report_layout_flow import enforce_v3_directory_quality
+    enforce_v3_directory_quality(out_dir, checks, errors, files_map=files_found)
 
     return {
         "ok": len(errors) == 0,
@@ -345,10 +280,14 @@ def verify_directory(out_dir: pathlib.Path, *, require_ai_insights: bool = False
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dir", required=True, help="V2 deliverable output directory")
+    parser.add_argument("dir_pos", nargs="?", help="Deliverable output directory (positional)")
+    parser.add_argument("--dir", dest="dir_opt", help="Deliverable output directory")
     parser.add_argument("--require-ai-insights", action="store_true")
     args = parser.parse_args()
-    res = verify_directory(pathlib.Path(args.dir), require_ai_insights=args.require_ai_insights)
+    target_dir = args.dir_opt or args.dir_pos
+    if not target_dir:
+        parser.error("请提供输出目录（位置参数或 --dir）")
+    res = verify_directory(pathlib.Path(target_dir), require_ai_insights=args.require_ai_insights)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     if not res["ok"]:
         sys.exit(1)

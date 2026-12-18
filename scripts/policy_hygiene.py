@@ -3,10 +3,104 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 _SENTINELS = {"", "-", "—", "--", "null", "none", "n/a", "暂无", "无", "未知"}
+
+_PROGRESS_CODE_MAP = {
+    "1": "即将开放",
+    "2": "申报中",
+    "3": "已截止",
+}
+
+_DECLARED_LEVEL_MAP = {
+    "1": "国家级",
+    "2": "省级",
+    "3": "市级",
+    "4": "区县/园区级",
+}
+
+
+def normalize_region_json(raw: Any) -> Optional[str]:
+    """Convert plain region strings like '广东省' or '广东省,深圳市' into the 2D JSON list '[[\"广东省\"]]' required by policy MCP."""
+    if raw in (None, ""):
+        return None
+    s = str(raw).strip()
+    if not s:
+        return None
+    if s.startswith("["):
+        try:
+            parsed = json.loads(s)
+            if isinstance(parsed, list) and parsed:
+                if all(isinstance(x, list) for x in parsed):
+                    return json.dumps(parsed, ensure_ascii=False)
+                if all(isinstance(x, str) for x in parsed):
+                    return json.dumps([parsed], ensure_ascii=False)
+        except Exception:
+            pass
+    # Split multi-region by ';' or '；', hierarchy levels by ',' or '、' or '/'
+    groups: List[List[str]] = []
+    for grp in re.split(r"[;；|]+", s):
+        grp = grp.strip()
+        if not grp:
+            continue
+        parts = [p.strip() for p in re.split(r"[,，、/\s]+", grp) if p.strip()]
+        if parts:
+            groups.append(parts)
+    return json.dumps(groups, ensure_ascii=False) if groups else None
+
+
+def format_region_text(val: Any) -> str:
+    """Format dict/string region like {'province':'广东省','city':'广州市','district':'番禺区'} into clean Chinese text."""
+    if val in (None, "", [], {}):
+        return "-"
+    if isinstance(val, Mapping):
+        parts = [str(val.get(k)).strip() for k in ("province", "city", "district") if val.get(k) and str(val.get(k)).strip() not in _SENTINELS]
+        return "·".join(dict.fromkeys(parts)) if parts else "-"
+    s = " ".join(str(val).split())
+    if s.startswith("{") and s.endswith("}"):
+        try:
+            import ast
+            obj = ast.literal_eval(s)
+            if isinstance(obj, Mapping):
+                return format_region_text(obj)
+        except Exception:
+            pass
+    return s or "-"
+
+
+def format_grant_yuan(val: Any) -> str:
+    """Format tech_project_search maxGrantMount (in 元; 0 means unspecified) into readable Chinese currency."""
+    if val in (None, "", "-", "—") or isinstance(val, bool):
+        return "未公示金额"
+    try:
+        v = float(str(val).replace(",", "").strip())
+    except (ValueError, TypeError):
+        return str(val).strip() or "未公示金额"
+    if v <= 0:
+        return "未公示金额"
+    if v >= 1e8:
+        return f"最高 {v / 1e8:.2f} 亿元"
+    if v >= 1e4:
+        wan = v / 1e4
+        return f"最高 {int(wan) if wan.is_integer() else round(wan, 2)} 万元"
+    return f"最高 {int(v) if v.is_integer() else round(v, 2)} 元"
+
+
+def normalize_progress_label(val: Any) -> str:
+    if val in (None, ""):
+        return ""
+    s = str(val).strip()
+    return _PROGRESS_CODE_MAP.get(s, s)
+
+
+def normalize_level_label(val: Any) -> str:
+    if val in (None, ""):
+        return "-"
+    s = str(val).strip()
+    return _DECLARED_LEVEL_MAP.get(s, s)
 
 
 def norm_key(val: Any) -> str:
@@ -83,6 +177,8 @@ def classify_declaration_window(
         return "申报开放中", days_left
     if any(k in progress_hint for k in ("申报中", "进行中", "受理中", "开放")):
         return "申报开放中", None
+    if any(k in progress_hint for k in ("即将开放", "未开始")):
+        return "即将开放", None
     if any(k in progress_hint for k in ("已截止", "已结束", "过期")):
         return "已截止归档", None
     if pub_dt is not None:
@@ -188,7 +284,7 @@ def clean_policy_payload(
                 if err:
                     anomalies.append({"dataset": dataset, "item": item_label, "issue": err})
 
-        for df in ("declaredBeginTime", "applyBeginTime", "beginTime", "startDate"):
+        for df in ("declaredStartTime", "declaredBeginTime", "applyBeginTime", "beginTime", "startDate"):
             if df in row and row[df] not in (None, ""):
                 ns, d, err = normalize_date_str(row[df])
                 if ns:
@@ -227,8 +323,9 @@ def clean_policy_payload(
             sig = ("tech", tkey, akey, dkey)
         else:  # approved
             tkey = norm_key(row.get("projectName") or row.get("title") or row.get("name"))
-            ykey = norm_key(row.get("year") or row.get("approvedYear") or row.get("pubDate"))
-            sig = ("approved", tkey, ykey)
+            ykey = norm_key(row.get("ppeReleasedYear") or row.get("year") or row.get("approvedYear") or row.get("pubDate"))
+            akey = norm_key(row.get("projectAgency") or row.get("agency"))
+            sig = ("approved", tkey, ykey, akey)
 
         if any(sig[1:]):
             if sig in seen:
@@ -237,7 +334,7 @@ def clean_policy_payload(
             seen.add(sig)
 
         if kind in ("policy", "tech_project"):
-            progress_hint = str(row.get("projectProgress") or row.get("status") or "")
+            progress_hint = normalize_progress_label(row.get("projectProgress") or row.get("status") or "")
             wstatus, wdays = classify_declaration_window(begin_dt, end_dt, pub_dt, progress_hint=progress_hint, as_of=ref_date)
             row["_window_status"] = wstatus
             row["_days_to_deadline"] = wdays

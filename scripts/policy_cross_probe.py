@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+from common import record_tool_attempt
 import json
 import os
 import threading
@@ -18,6 +19,8 @@ import time
 import pathlib
 import sys
 from typing import Any, Dict, List, Mapping, Optional, Sequence
+
+from mcp_server_wrapper import local_stdio_env
 
 
 # 单 MCP 闭环配置：生产环境严格仅连接当前 Skill 专属 MCP 服务（policy-mcp-server）；
@@ -95,13 +98,8 @@ def _get_connection(domain: str = "own") -> Optional[Dict[str, str]]:
     return _get_experimental_connection(domain)
 
 
-def _resolve_wrapper_path() -> Optional[pathlib.Path]:
-    here = pathlib.Path(__file__).resolve()
-    for base in (here.parents[1], here.parents[2] if len(here.parents) > 2 else here.parents[1]):
-        cand = base / "assets" / "mcp_server_wrapper.py"
-        if cand.is_file():
-            return cand
-    return None
+def _resolve_wrapper_path() -> pathlib.Path:
+    return pathlib.Path(__file__).resolve().parent / "mcp_server_wrapper.py"
 
 def _sys_exec() -> str:
     py = os.environ.get("HANDAAS_MCP_PYTHON", "").strip()
@@ -304,8 +302,8 @@ class _SiblingClient:
                 spath = pathlib.Path(conn["server_path"])
                 cwd = str(spath.resolve().parents[1])
                 wp = _resolve_wrapper_path()
-                wrapper_args = [str(wp), str(spath)] if wp else [str(spath), "stdio"]
-                params = StdioServerParameters(command=_sys_exec(), args=wrapper_args, env=None, cwd=cwd)
+                wrapper_args = [str(wp), str(spath)]
+                params = StdioServerParameters(command=_sys_exec(), args=wrapper_args, env=local_stdio_env(), cwd=cwd)
                 streams = await self._stack.enter_async_context(stdio_client(params))
                 r, w, *_ = streams
             session = await self._stack.enter_async_context(ClientSession(r, w))
@@ -333,6 +331,7 @@ class _SiblingClient:
             return {"_error": f"{OWN_SERVER_DIR}:{tool} 未注册"}
         try:
             await _PRODUCT_RATE_LIMITER.acquire(*_product_keys_for_tool(tool))
+            record_tool_attempt()
             res = await asyncio.wait_for(sess.call_tool(tool, args), timeout=timeout)
             return _extract_result(res)
         except Exception as exc:
@@ -382,7 +381,37 @@ def _extract_patent_numbers(pat_raw: Any) -> Dict[str, Optional[int]]:
                     des = cnt
     if total is None and any(x is not None for x in (inv_lic, inv_app, util, des)):
         total = sum(x or 0 for x in (inv_lic, inv_app, util, des))
-    return {"total": total, "invention_lic": inv_lic, "invention_app": inv_app, "utility": util, "design": des}
+    return {
+        "total": total,
+        "invention_lic": inv_lic,
+        "invention_app": inv_app,
+        "utility": util,
+        "design": des,
+        "annual_trend": obj.get("patentTypeAppTimeStat") if isinstance(obj.get("patentTypeAppTimeStat"), list) else [],
+        "legal_stat": obj.get("patentDivAppLegalStat") if isinstance(obj.get("patentDivAppLegalStat"), list) else [],
+    }
+
+
+def _classify_qual_validity(begin_date: str, end_date: str, *, as_of: Optional[Any] = None) -> str:
+    import datetime as _dt
+    import re as _re
+    ref = as_of or _dt.date.today()
+    if end_date and end_date != "-":
+        m = _re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", end_date)
+        if m:
+            try:
+                ed = _dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+                days = (ed - ref).days
+                if days < 0:
+                    return f"已到期({abs(days)}天前)"
+                if days <= 90:
+                    return f"即将到期(剩{days}天)"
+                return "在期有效"
+            except ValueError:
+                pass
+    if begin_date and begin_date != "-":
+        return "长期/未披露截止日"
+    return "有效期未披露"
 
 
 async def _probe_async(enterprise: str) -> Dict[str, Any]:
@@ -410,10 +439,14 @@ async def _probe_async(enterprise: str) -> Dict[str, Any]:
                     "status": _text(item.get("certStatus") or item.get("status")) or "-",
                 })
 
+        honor_total: Optional[int] = None
         if _is_err(hn_res):
             errors.append(f"荣誉资质探测失败: {hn_res.get('_error')}")
         else:
-            for item in _first_list(hn_res)[:20]:
+            hn_obj = _as_result(hn_res)
+            if isinstance(hn_obj, Mapping) and hn_obj.get("total") is not None:
+                honor_total = _int_val(hn_obj.get("total"))
+            for item in _first_list(hn_res)[:30]:
                 h_name = _text(
                     item.get("eaqType")
                     or item.get("eaqTitle")
@@ -424,20 +457,18 @@ async def _probe_async(enterprise: str) -> Dict[str, Any]:
                 )
                 if not h_name:
                     continue
-                valid_until = _text(
-                    item.get("eaqEndDate")
-                    or item.get("endDate")
-                    or item.get("expireDate")
-                    or item.get("validPeriod")
-                    or item.get("eaqBeginDate")
-                    or item.get("eaqPublishDate"),
-                    limit=20,
-                ) or "-"
+                begin_date = _text(item.get("eaqBeginDate") or item.get("startDate") or item.get("eaqPublishDate"), limit=10) or "-"
+                end_date = _text(item.get("eaqEndDate") or item.get("endDate") or item.get("expireDate"), limit=10) or "-"
+                valid_until = end_date if end_date != "-" else (_text(item.get("validPeriod") or begin_date, limit=20) or "-")
                 honors.append({
                     "name": h_name,
+                    "title": _text(item.get("eaqTitle") or item.get("title") or h_name),
                     "level": _text(item.get("eaqRecognitionLevel") or item.get("level") or item.get("honorLevel") or item.get("grade")) or "-",
                     "authority": _text(item.get("eaqAuthority") or item.get("authority") or item.get("department") or item.get("issueUnit")) or "-",
+                    "begin_date": begin_date,
+                    "end_date": end_date,
                     "valid_until": valid_until,
+                    "validity_status": _classify_qual_validity(begin_date, end_date),
                 })
 
         if _is_err(pt_res):
@@ -450,15 +481,16 @@ async def _probe_async(enterprise: str) -> Dict[str, Any]:
         "probed": True,
         "hitech_certs": hitech_certs,
         "honors": honors,
+        "honor_total": honor_total if honor_total is not None else len(honors),
         "patent_stats": patent_stats,
         "errors": errors[:6],
     }
 
 
 def probe_enterprise_thresholds(enterprise: str) -> Dict[str, Any]:
-    """Synchronously cross-probe enterprise qualification & patent stats for policy threshold matching."""
+    """Synchronously probe enterprise qualification & patent stats for policy threshold matching."""
     if not enterprise or enterprise in ("-", "未指定企业"):
-        return {"enterprise": "", "probed": False, "hitech_certs": [], "honors": [], "patent_stats": {}, "errors": []}
+        return {"enterprise": "", "probed": False, "hitech_certs": [], "honors": [], "honor_total": 0, "patent_stats": {}, "errors": []}
     try:
         return asyncio.run(_probe_async(enterprise))
     except Exception as exc:
@@ -467,6 +499,7 @@ def probe_enterprise_thresholds(enterprise: str) -> Dict[str, Any]:
             "probed": False,
             "hitech_certs": [],
             "honors": [],
+            "honor_total": 0,
             "patent_stats": {},
-            "errors": [f"跨MCP资质专利门槛探测异常: {exc}"],
+            "errors": [f"企业资质与专利门槛核查异常: {exc}"],
         }

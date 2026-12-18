@@ -17,6 +17,8 @@ import re
 from collections import Counter
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
+from policy_hygiene import format_region_text, normalize_level_label
+
 
 _THEME_RULES: Sequence[tuple[str, Sequence[str]]] = (
     ("专精特新与梯度培育", ("专精特新", "小巨人", "单项冠军", "瞪羚", "独角兽", "优质中小企业")),
@@ -93,9 +95,18 @@ def _evaluate_threshold_alignment(
     blob = f"{keyword} " + " ".join(policy_titles)
 
     rows: List[Dict[str, str]] = []
-    # 1. 高企资质
-    if hitech:
-        ht_fact = f"检出 {len(hitech)} 条高企证书记录（最新编号 {hitech[0].get('cert_no', '-')}，有效期至 {hitech[0].get('expire_date', '-')}）"
+    # 1. 高企资质（同时核查高企证书库与荣誉资质最新备案批次）
+    honor_hitech = [h for h in honors if "高新技术企业" in str(h.get("name") or "")]
+    latest_honor_ht = honor_hitech[0] if honor_hitech else None
+    if latest_honor_ht and str(latest_honor_ht.get("validity_status") or "").startswith("在期有效"):
+        ht_fact = (
+            f"检出最新有效高企备案（有效期 {latest_honor_ht.get('begin_date', '-')} 至 {latest_honor_ht.get('end_date', '-')}，{latest_honor_ht.get('level', '国家级')}）；"
+            f"历史高企证书库记录 {len(hitech)} 条"
+        )
+        ht_hint = "最新批次高企资质在期有效，满足高企前置门槛（申报前仍需核对当期官方公示证书编号）"
+    elif hitech:
+        ht_status = hitech[0].get("status", "-")
+        ht_fact = f"检出 {len(hitech)} 条高企证书记录（最新编号 {hitech[0].get('cert_no', '-')}，有效期至 {hitech[0].get('expire_date', '-')}，状态：{ht_status}）"
         ht_hint = "具备高企存量事实线索（具体复审/有效状态需对照当期申报指南复核）"
     else:
         ht_fact = "未检出公开高新技术企业证书记录"
@@ -103,13 +114,14 @@ def _evaluate_threshold_alignment(
     rows.append({"threshold": "高新技术企业前置门槛", "enterprise_fact": ht_fact, "alignment_note": ht_hint})
 
     # 2. 专精特新 / 荣誉资质
+    honor_total = probe.get("honor_total") or len(honors)
     has_zjtx = any(k in honor_names for k in ("专精特新", "小巨人", "单项冠军"))
     if has_zjtx:
-        hn_fact = f"检出荣誉资质 {len(honors)} 项（含：{honor_names[:60]}）"
+        hn_fact = f"检出荣誉资质共 {honor_total} 项（近期代表含：{honor_names[:60]}）"
         hn_hint = "存在专精特新/梯度培育资质线索，申报升级类专项时须核验梯度年限与复核有效期"
     elif honors:
-        hn_fact = f"检出荣誉资质 {len(honors)} 项（{honor_names[:60]}），未见“专精特新/小巨人”字样"
-        hn_hint = "可评估专精特新梯度培育申报路径，不默认满足专项奖补前置条件"
+        hn_fact = f"检出荣誉资质共 {honor_total} 项（近期代表含：{honor_names[:60]}），未见“专精特新/小巨人”字样"
+        hn_hint = "具备高能级平台/中心类荣誉储备；若申报专精特新专项需另行核验中小企业梯度条件"
     else:
         hn_fact = "未检出公开荣誉资质记录"
         hn_hint = "若指南设置省级/国家级资质门槛，须由企业自查线下证书并按指南复核"
@@ -134,7 +146,7 @@ def _evaluate_threshold_alignment(
 
     if "专精特新" in blob or "高企" in blob or "研发" in blob:
         rows.append({
-            "threshold": "财务研发占比与合规一票否决项",
+            "threshold": "研发投入占比和申报资格限制",
             "enterprise_fact": "公开接口不覆盖审计财报（研发费用占比/营收增速）与税务环保无违法证明",
             "alignment_note": "必须由财务与法务按当期申报指南逐项补充审计报告与信用核验，严禁承诺获批",
         })
@@ -205,13 +217,13 @@ def build_policy_forensics(
 
     for t in tech_items:
         st = _s(t.get("_window_status"), "窗口日期待核")
-        dl = _s(t.get("_norm_deadline") or t.get("declaredEndTime"), "-")
+        dl = _s(t.get("_norm_deadline") or t.get("declaredEndTime"), "-")[:10]
         days = t.get("_days_to_deadline")
         _push_window(
             "科技项目库",
             _s(t.get("name") or t.get("projectName") or t.get("title")),
             _s(t.get("agency") or t.get("department")),
-            _s(t.get("region") or t.get("address")),
+            format_region_text(t.get("region") or t.get("address")),
             st,
             days if isinstance(days, int) else None,
             dl,
@@ -255,7 +267,10 @@ def build_policy_forensics(
         )
         gov_counter[lvl] += 1
     for t in tech_items:
-        lvl = _infer_gov_level(_s(t.get("agency"), ""), _s(t.get("region"), ""), _s(t.get("name"), ""))
+        lvl_code = normalize_level_label(t.get("declaredLevel") or t.get("projectLevel"))
+        lvl = lvl_code if lvl_code in ("国家级", "省级", "市级", "区县/园区级") else _infer_gov_level(_s(t.get("agency"), ""), format_region_text(t.get("region")), _s(t.get("name"), ""))
+        if lvl == "区县/园区级":
+            lvl = "园区/区县级"
         gov_counter[lvl] += 1
     gov_total = sum(gov_counter.values())
     gov_level_split = [
@@ -315,7 +330,7 @@ def build_policy_forensics(
             "top_gov_level": gov_level_split[0]["level"] if gov_level_split else "-",
             "top_theme": theme_clusters[0]["theme"] if theme_clusters else "-",
             "hitech_count": len(threshold_probe.get("hitech_certs") or []) if deep_probe_enabled else 0,
-            "honor_count": len(threshold_probe.get("honors") or []) if deep_probe_enabled else 0,
+            "honor_count": int(threshold_probe.get("honor_total") or len(threshold_probe.get("honors") or [])) if deep_probe_enabled else 0,
             "invention_lic": (threshold_probe.get("patent_stats") or {}).get("invention_lic") if deep_probe_enabled else None,
         },
     }

@@ -18,13 +18,13 @@ from typing import List
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="V2 Step 1: Collect, clean & model data into data.json (pass-through domain flags supported).",
+        description="V3 Step 1: Collect, clean & model data into data.json (pass-through domain flags supported).",
         add_help=True,
     )
     parser.add_argument("--output", help="Output data.json path")
     parser.add_argument("--output-dir", help="Output directory (writes data.json inside)")
-    parser.add_argument("--build", action="store_true", help="Compile full V2 deliverables immediately after collection")
-    parser.add_argument("--pdf", action="store_true", help="With --build, also export publication-grade A4 PDF")
+    parser.add_argument("--build", action="store_true", help="Compile the V3 deliverables for this mode immediately after collection")
+    parser.add_argument("--pdf", action="store_true", help="Compatibility flag. V3 deliverables exclude standalone PDF.")
     args, passthrough = parser.parse_known_args()
 
     script_dir = pathlib.Path(__file__).resolve().parent
@@ -43,21 +43,39 @@ def main() -> None:
     if "--no-deliverables" not in passthrough:
         cmd.append("--no-deliverables")
 
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    # Keep structured output captured and show collection warnings as they happen.
+    proc = subprocess.run(cmd, stdout=subprocess.PIPE, text=True)
     if proc.returncode != 0:
-        sys.stderr.write(proc.stderr or proc.stdout)
+        sys.stderr.write(proc.stdout)
         sys.exit(proc.returncode)
 
     if out_path is None:
-        sys.stdout.write(proc.stdout)
-        return
+        try:
+            data = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            data = None
+        if not isinstance(data, dict) or not isinstance(data.get("data_source"), dict):
+            sys.stdout.write(proc.stdout)
+            return
+    else:
+        data = json.loads(out_path.read_text(encoding="utf-8"))
 
     # Strip any legacy semantic_review draft key & tag schema_version=v2
-    data = json.loads(out_path.read_text(encoding="utf-8"))
     data["schema_version"] = "v2"
     if isinstance(data.get("data_source"), dict):
         data["data_source"].pop("semantic_review", None)
+    from report_evidence import enrich_report
+    enrich_report(data, "policy")
+    if out_path is None:
+        print(json.dumps(data, ensure_ascii=False, indent=2))
+        return
     out_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    sys.path.insert(0, str(script_dir)) if str(script_dir) not in sys.path else None
+
+    from no_data_guard import abort_if_no_data as _abort_if_no_data
+
+    _abort_if_no_data(data, domain_slug="policy-skill", domain_label="产业政策与科技补贴", is_dry_run=('--dry-run' in passthrough), cleanup_paths=[out_path] if out_path is not None else ())
 
     result = {
         "ok": True,

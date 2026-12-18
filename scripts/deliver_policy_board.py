@@ -135,7 +135,7 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
     )
     l3_html = (
         '<div class="card">'
-        '<div class="panel-title">申报窗口期紧迫度与资助主题聚类</div>'
+        '<div class="panel-title">申报期期紧迫度与资助主题聚类</div>'
         f'<div style="margin-bottom:10px;">{theme_chips or "<span style=color:var(--muted)>暂无主题聚类</span>"}</div>'
         '<table><thead><tr><th>窗口状态</th><th>政策/项目标题</th><th>机构</th><th>截止日期</th><th>倒计时</th><th>跟进建议</th></tr></thead>'
         f'<tbody>{u_rows or "<tr><td colspan=6 style=color:#64748b;>当前未命中带窗口期的政策条目。</td></tr>"}</tbody></table>'
@@ -156,12 +156,27 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
             )
             l4_body = f'<table><thead><tr><th>前置门槛类别</th><th>企业资质与专利实证事实</th><th>对照与复核建议</th></tr></thead><tbody>{a_rows}</tbody></table>'
         else:
-            msg = "未提供可解析的企业主体（--enterprise），跳过企业资质与专利门槛对照。" if not tp.get("probed") else "已完成资质与专利实证核验，暂未检出对应记录。"
+            msg = "未指定可解析的企业主体，跳过企业资质与专利门槛对照。" if not tp.get("probed") else "已完成资质与专利实证核验，暂未检出对应记录。"
             l4_body = f'<p style="margin:0;color:var(--muted);font-size:12.5px;">{_esc(msg)}</p>'
+        honors_list = list(tp.get("honors") or [])
+        honor_html = ""
+        if honors_list:
+            h_rows = "".join(
+                f'<tr><td><strong>{_esc(h.get("name"))}</strong></td>'
+                f'<td><span class="badge">{_esc(h.get("level"))}</span></td>'
+                f'<td>{_esc(h.get("authority"))}</td>'
+                f'<td>{_esc(h.get("begin_date") or "-")} ~ {_esc(h.get("end_date") or h.get("valid_until") or "-")}</td>'
+                f'<td><span class="badge-warn">{_esc(h.get("validity_status") or "待核")}</span></td></tr>'
+                for h in honors_list[:15]
+            )
+            honor_html = (
+                f'<div class="panel-title" style="margin-top:14px;">企业荣誉资质与有效期核验（总计 {int(tp.get("honor_total") or len(honors_list))} 项，展示近期 {min(len(honors_list), 15)} 项）</div>'
+                f'<table><thead><tr><th>资质类型</th><th>认定级别</th><th>发证/公示机关</th><th>有效期限</th><th>有效状态</th></tr></thead><tbody>{h_rows}</tbody></table>'
+            )
         l4_html = (
             '<div class="card">'
             '<div class="panel-title">企业申报门槛实证对照（高企 / 专精特新 / 发明专利）</div>'
-            f'{l4_body}</div>'
+            f'{l4_body}{honor_html}</div>'
         )
 
     pol_rows = "".join(
@@ -172,18 +187,33 @@ def render_policy_board_html(payload: Mapping[str, Any]) -> str:
         for p in model.get("policies") or []
     ) or '<tr><td colspan="6" style="color:#64748b;">当前未返回政策检索样本记录。</td></tr>'
 
-    # Tech project pool — STRICTLY omitted when --basic-only (ext_on=False)
+    # Approved project list & Tech project pool — STRICTLY omitted when --basic-only (ext_on=False)
+    app_html = ""
     tech_html = ""
     if ext_on:
+        app_list = model.get("approved_list") or []
+        if app_list:
+            app_rows = "".join(
+                f'<tr><td><strong>{_esc(a["project_name"])}</strong></td><td>{_esc(a["agency"])}</td>'
+                f'<td><span class="badge">{_esc(a["level"])}</span></td><td>{_esc(a["year"])}</td>'
+                f'<td>{_esc(a["amount"])}</td></tr>'
+                for a in app_list[:60]
+            )
+            app_html = (
+                f'<div class="card"><div class="panel-title">企业历年获批立项全量明细（共 {len(app_list)} 项）</div>'
+                f'<table><thead><tr><th>获批立项名称</th><th>主管归口部门</th><th>项目级别</th><th>立项年份</th><th>公示金额</th></tr></thead><tbody>{app_rows}</tbody></table></div>'
+            )
+        tech_list = model.get("tech_projects") or []
         tech_rows = "".join(
             f'<tr><td><strong>{_esc(t["name"])}</strong></td><td>{_esc(t["agency"])}</td>'
-            f'<td>{_esc(t["region"])}</td><td>{_esc(t["grant_range"])}</td>'
-            f'<td>{_esc(t["window"])}</td><td><span class="badge-warn">{_esc(t["match_status"])}</span></td></tr>'
-            for t in model.get("tech_projects") or []
-        ) or '<tr><td colspan="6" style="color:#64748b;">当前关键词未返回科技项目目录。</td></tr>'
+            f'<td>{_esc(t["region"])}</td><td><span class="badge">{_esc(t.get("level") or "-")}</span></td>'
+            f'<td>{_esc(t["grant_range"])}</td>'
+            f'<td>{_esc(t["window"])}</td><td><span class="badge-warn">{_esc(t.get("window_status") or t["match_status"])}</span></td></tr>'
+            for t in tech_list[:60]
+        ) or '<tr><td colspan="7" style="color:#64748b;">当前关键词未返回科技项目目录。</td></tr>'
         tech_html = (
-            '<div class="card"><div class="panel-title">科技项目在报检索池（扩展接口）</div>'
-            f'<table><thead><tr><th>项目名称</th><th>归口部门</th><th>地区</th><th>资助范围</th><th>申报时间</th><th>核验状态</th></tr></thead><tbody>{tech_rows}</tbody></table></div>'
+            f'<div class="card"><div class="panel-title">科技项目申报检索池（共收录 {len(tech_list)} 项，展示前 {min(len(tech_list), 60)} 项）</div>'
+            f'<table><thead><tr><th>项目名称</th><th>归口部门</th><th>地区</th><th>申报层级</th><th>资助金额参考</th><th>申报时间</th><th>窗口状态</th></tr></thead><tbody>{tech_rows}</tbody></table></div>'
         )
 
     ptypes = sorted({str(p.get("ptype") or "") for p in (model.get("policies") or []) if p.get("ptype")})
@@ -238,15 +268,16 @@ table{{width:100%;border-collapse:collapse;font-size:13px;}}th{{background:var(-
   {charts_html}
   {l3_html}
   {l4_html}
+  {app_html}
+  {tech_html}
   <div class="card">
-    <div class="panel-title">政策检索与补贴适用性待核验池</div>
+    <div class="panel-title">政策检索与补贴适用性待核验池（共 {len(model.get("policies") or [])} 条）</div>
     <div class="filter-bar">
       <input id="pFilter" type="search" placeholder="筛选政策标题 / 部门 / 地区..." oninput="filterPolicy()">
       <select id="pType" onchange="filterPolicy()">{opts}</select>
     </div>
     <table><thead><tr><th>政策标题</th><th>发布机构</th><th>发布地区</th><th>类型</th><th>发布日期</th><th>申报核验结论</th></tr></thead><tbody id="polBody">{pol_rows}</tbody></table>
   </div>
-  {tech_html}
 </div>
 <script>{vendor_js}</script>
 <script>
@@ -266,7 +297,7 @@ function filterPolicy(){{
       var opt=handaasChartOption(JSON.parse(c.getAttribute('data-spec')||'null'));
       if(!opt)return;c.style.display='block';
       var ch=echarts.init(c);ch.setOption(opt);
-      frame.setAttribute('data-chart-state','interactive');
+      frame.setAttribute('data-chart-state','ready');
       var st=frame.querySelector('.chart-static');if(st)st.style.display='none';
     }}catch(e){{}}
   }});

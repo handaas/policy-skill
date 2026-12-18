@@ -177,7 +177,7 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
     # Sheet 2 (Opt-in): 历年获批立项清单 — skipped when --basic-only (ext_on=False)
     if ext_on:
         ws2 = wb.create_sheet("历年获批立项清单")
-        r2 = _banner(ws2, 5, f"{model['enterprise']} · 企业获批立项项目明细清单", f"立项扩展接口返回 {len(model['approved_list'])} 条（需同时查重防止重复资助）")
+        r2 = _banner(ws2, 5, f"{model['enterprise']} · 企业获批立项项目明细清单", f"立项公示明细共返回 {len(model['approved_list'])} 条（申报前请同步查重以防重复资助）")
         _table(
             ws2, r2,
             ["立项项目名称", "主管归口部门", "项目级别", "获批年份", "公示/资助金额"],
@@ -188,15 +188,15 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
         )
         ws2.freeze_panes = "A5"
 
-    # Sheet 3: 政策与申报窗口期池
+    # Sheet 3: 政策与申报期期池
     ws3 = wb.create_sheet("政策与科技项目池" if ext_on else "政策检索与窗口期排查池")
-    r3 = _banner(ws3, 6, f"关键词“{model['keyword']}” · 政策法规与申报窗口期分层池", "所有匹配项目状态默认标为“待核验”，须以当期官方申报指南为准")
+    r3 = _banner(ws3, 6, f"关键词“{model['keyword']}” · 政策法规与申报期期分层池", "所有匹配项目状态默认标为“待核验”，须以当期官方申报指南为准")
     if ext_on:
-        ws3.cell(r3, 1, "一、在报/历史科技项目搜索结果").font = _SEC_FONT
+        ws3.cell(r3, 1, "一、在报/相关科技项目检索池").font = _SEC_FONT
         r3 = _table(
             ws3, r3 + 1,
-            ["项目名称", "归口部门", "适用区域", "资助范围", "申报窗口期", "核验状态"],
-            [[t["name"], t["agency"], t["region"], t["grant_range"], t["window"], t["match_status"]] for t in model["tech_projects"]],
+            ["项目名称", "归口部门", "适用区域", "资助范围", "申报期期", "窗口与核验状态"],
+            [[t["name"], t["agency"], t["region"], t["grant_range"], t["window"], t.get("window_status") or t["match_status"]] for t in model["tech_projects"]],
             [34, 22, 16, 18, 22, 26],
             wrap_cols={1, 6}, empty_msg="当前关键词未命中科技项目目录线索。",
         )
@@ -245,7 +245,7 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
             "客观核对公开资质证书与专利存量，仅作前置条件线索对照，严禁承诺申报通过或获批资金。",
         )
         align_rows = [[x["threshold"], x["enterprise_fact"], x["alignment_note"]] for x in (forensics.get("threshold_alignment") or [])]
-        empty_l4 = "未传入有效 --enterprise 企业主体，当前仅完成关键词政策检索。" if not tp.get("probed") else "已完成资质与专利实证核验，暂无可对照条目。"
+        empty_l4 = "未指定有效企业主体，当前仅完成关键词政策检索。" if not tp.get("probed") else "已完成资质与专利实证核验，暂无可对照条目。"
         r5 = _table(
             ws5, r5,
             ["政策常见前置门槛", "实证检出企业事实", "对照与复核提示"],
@@ -256,13 +256,21 @@ def build_policy_workbook(payload: Mapping[str, Any], output_path: str | pathlib
         )
         honors = list(tp.get("honors") or [])
         if honors:
-            ws5.cell(r5, 1, "实证检出荣誉资质明细").font = _SEC_FONT
+            ws5.cell(r5, 1, f"实证检出荣誉资质与有效期明细（总计 {int(tp.get('honor_total') or len(honors))} 项）").font = _SEC_FONT
             _table(
                 ws5, r5 + 1,
-                ["荣誉资质名称", "认定级别 / 机关", "有效期参考"],
-                [[h.get("name"), f"{h.get('level', '-')} / {h.get('authority', '-')}", h.get("valid_until")] for h in honors],
-                [36, 48, 22],
-                wrap_cols={1, 2}, center_cols={3},
+                ["荣誉资质名称", "认定级别 / 机关", "有效期限", "当前有效状态"],
+                [
+                    [
+                        h.get("name"),
+                        f"{h.get('level', '-')} / {h.get('authority', '-')}",
+                        f"{h.get('begin_date') or '-'} ~ {h.get('end_date') or h.get('valid_until') or '-'}",
+                        h.get("validity_status") or "-",
+                    ]
+                    for h in honors
+                ],
+                [28, 44, 24, 20],
+                wrap_cols={1, 2}, center_cols={3, 4},
             )
         ws5.freeze_panes = "A5"
 

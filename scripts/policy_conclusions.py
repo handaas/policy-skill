@@ -237,8 +237,8 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
     if open_q:
         conf, cs = _detail_conf(len(uq), gate)
         out.append(_mk(
-            "高关注", conf, cs, "申报窗口排期提醒",
-            f"当前命中 {len(open_q)} 条开放中/即将截止申报窗口，首条：「{open_q[0].get('title', '-')[:36]}」（{open_q[0].get('agency', '-')}）",
+            "高关注", conf, cs, "申报期排期提醒",
+            f"当前命中 {len(open_q)} 条开放中/即将截止申报期，首条：「{open_q[0].get('title', '-')[:36]}」（{open_q[0].get('agency', '-')}）",
             f"共排期 {len(uq)} 条政策/科技项目，主导层级 {fk.get('top_gov_level', '-')}",
             "立即对照属地主管部门当期申报指南核验截止日、资助条件与排他条款",
         ))
