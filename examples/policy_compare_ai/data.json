@@ -1,0 +1,2180 @@
+{
+  "schema_version": "v2",
+  "report_type": "policy_peer_compare",
+  "title": "科大讯飞 vs 中科寒武纪 vs 海康威视 · 政策立项与科创资质横向对标报告",
+  "subject": {
+    "enterprise": "科大讯飞 vs 中科寒武纪 vs 海康威视",
+    "enterprises": [
+      "科大讯飞股份有限公司",
+      "中科寒武纪科技股份有限公司",
+      "杭州海康威视数字技术股份有限公司"
+    ],
+    "keyword": "政策立项与资质对标",
+    "matchKeyword": "科大讯飞 vs 中科寒武纪 vs 海康威视",
+    "mode": "compare"
+  },
+  "abstract": "本次对标 3 家企业合计获批立项 71 项（已全量拉取明细 65 条）：科大讯飞 33 项（国家 10/省 20，高阶占 90.9%）；中科寒武纪 4 项（国家 3/省 1，高阶占 100.0%）；海康威视 34 项（国家 10/省 18，高阶占 82.4%）。三方累计公开荣誉资质 70 项，各具差异化国家级平台标签（科大讯飞：企业技术中心、重点实验室、高新技术企业；中科寒武纪：专利预审备案企业、高新技术企业；海康威视：专利预审备案企业、企业技术中心、工业设计中心、绿色工厂）。建议结合同行独占国家级平台资质清单评估可复制的补齐申报路径。",
+  "summary": "本次对标 3 家企业合计获批立项 71 项（已全量拉取明细 65 条）：科大讯飞 33 项（国家 10/省 20，高阶占 90.9%）；中科寒武纪 4 项（国家 3/省 1，高阶占 100.0%）；海康威视 34 项（国家 10/省 18，高阶占 82.4%）。",
+  "executive_highlights": [
+    {
+      "tone": "navy",
+      "tag": "立项体量与高阶结构",
+      "title": "海康威视立项总量领跑（34项），科大讯飞国家+省级高阶项目居首（30项）",
+      "body": "本次对标 3 家企业合计获批立项 71 项（已全量拉取明细 65 条）：科大讯飞 33 项（国家 10/省 20，高阶占 90.9%）；中科寒武纪 4 项（国家 3/省 1，高阶占 100.0%）；海康威视 34 项（国家 10/省 18，高阶占 82.4%）。"
+    },
+    {
+      "tone": "ok",
+      "tag": "荣誉资质与差距对照",
+      "title": "科大讯飞荣誉总量领先（34项），识别 9 类差异化资质路径",
+      "body": "三方累计公开荣誉资质 70 项，各具差异化国家级平台标签（科大讯飞：企业技术中心、重点实验室、高新技术企业；中科寒武纪：专利预审备案企业、高新技术企业；海康威视：专利预审备案企业、企业技术中心、工业设计中心、绿色工厂）。建议结合同行独占国家级平台资质清单评估可复制的补齐申报路径。"
+    },
+    {
+      "tone": "accent",
+      "tag": "专利壁垒与申报硬实力",
+      "title": "海康威视发明授权储备居首（4,318件，占其专利 41.8%）",
+      "body": "三方专利总量合计 20,684 件，其中：科大讯飞 总计 9,016 件（发明授权 2,151 件）；中科寒武纪 总计 1,342 件（发明授权 556 件）；海康威视 总计 10,326 件（发明授权 4,318 件）。重点 I 类发明专利储备直接决定国家重点研发计划与揭榜挂帅项目竞争力。"
+    },
+    {
+      "tone": "warn",
+      "tag": "归口重合与续审提醒",
+      "title": "发现 2 个共同归口主管机构，检出 5 项资质到期核验提醒",
+      "body": "多方共同获批的归口部门包括「国家知识产权局、中华人民共和国国家发展和改革委员会」等 2 个。 需特别关注到期核验：海康威视「重点实验室」(2027-02-07，即将到期(剩60天))；海康威视「高新技术企业（GR202033003001）」(2023-12-01，已到期(需核验新批次续审))。"
+    }
+  ],
+  "executive_summary": [
+    "【立项体量与高阶结构】海康威视立项总量领跑（34项），科大讯飞国家+省级高阶项目居首（30项）：本次对标 3 家企业合计获批立项 71 项（已全量拉取明细 65 条）：科大讯飞 33 项（国家 10/省 20，高阶占 90.9%）；中科寒武纪 4 项（国家 3/省 1，高阶占 100.0%）；海康威视 34 项（国家 10/省 18，高阶占 82.4%）。",
+    "【荣誉资质与差距对照】科大讯飞荣誉总量领先（34项），识别 9 类差异化资质路径：三方累计公开荣誉资质 70 项，各具差异化国家级平台标签（科大讯飞：企业技术中心、重点实验室、高新技术企业；中科寒武纪：专利预审备案企业、高新技术企业；海康威视：专利预审备案企业、企业技术中心、工业设计中心、绿色工厂）。建议结合同行独占国家级平台资质清单评估可复制的补齐申报路径。",
+    "【专利壁垒与申报硬实力】海康威视发明授权储备居首（4,318件，占其专利 41.8%）：三方专利总量合计 20,684 件，其中：科大讯飞 总计 9,016 件（发明授权 2,151 件）；中科寒武纪 总计 1,342 件（发明授权 556 件）；海康威视 总计 10,326 件（发明授权 4,318 件）。重点 I 类发明专利储备直接决定国家重点研发计划与揭榜挂帅项目竞争力。",
+    "【归口重合与续审提醒】发现 2 个共同归口主管机构，检出 5 项资质到期核验提醒：多方共同获批的归口部门包括「国家知识产权局、中华人民共和国国家发展和改革委员会」等 2 个。 需特别关注到期核验：海康威视「重点实验室」(2027-02-07，即将到期(剩60天))；海康威视「高新技术企业（GR202033003001）」(2023-12-01，已到期(需核验新批次续审))。"
+  ],
+  "metrics": [
+    {
+      "label": "对标企业数",
+      "value": "3 家",
+      "hint": "科大讯飞 vs 中科寒武纪 vs 海康威视"
+    },
+    {
+      "label": "合计获批立项(全量)",
+      "value": "71 项",
+      "hint": "领跑：海康威视 (34项)，明细已全量拉取 65 条"
+    },
+    {
+      "label": "国家级和省级立项合计最多的企业",
+      "value": "科大讯飞 (30项)",
+      "hint": "高阶占比 90.9%"
+    },
+    {
+      "label": "荣誉资质总量领跑",
+      "value": "科大讯飞 (34项)",
+      "hint": "三方合计 70 项，差异资质路径 9 类"
+    },
+    {
+      "label": "发明专利授权领跑",
+      "value": "海康威视 (4,318件)",
+      "hint": "三方专利总量合计 20,684 件"
+    },
+    {
+      "label": "共同归口主管机构",
+      "value": "2 个",
+      "hint": "多方均曾获批立项的核心政府部门"
+    }
+  ],
+  "caliber": {
+    "match_target": "多企业政策与资质对标：科大讯飞股份有限公司、中科寒武纪科技股份有限公司、杭州海康威视数字技术股份有限公司",
+    "match_type": "多主体全量获批立项、荣誉资质与专利实力横向对标",
+    "data_scope": "横向对标主体共 3 家：科大讯飞股份有限公司、中科寒武纪科技股份有限公司、杭州海康威视数字技术股份有限公司；覆盖全量获批立项统计与明细 65/71 项、高企证书与荣誉资质（累计 70 项）及全量专利结构统计（累计 20,684 件）。",
+    "reference_basis": "国家及各级地方科技/工信/发改立项公示数据库、全国高新技术企业认定备案记录、公开荣誉资质公示库及国家知识产权局公开专利统计数据。",
+    "products": [
+      "立项项目统计",
+      "企业获批项目明细",
+      "高新技术企业认证",
+      "荣誉资质查询",
+      "专利统计",
+      "企业模糊查询"
+    ],
+    "limit": "1. 主体口径一致：本对标严格限定于传入的各母公司/法人主体名称，不含其下属子公司名下单独申报获批的立项与专利，评估集团整体承接力时请知悉主体边界。 2. 荣誉明细截断说明：公开荣誉资质查询展示近期最具代表性的前 10 项明细并返回全量总数，横向体量对比以全量荣誉总数为准，标签差距分析基于近期公开代表资质。 3. 相对雷达口径：五维竞争力雷达图以本次参与对标企业中的各维度最大值为 100 分做相对归一化，用于直观呈现同行间相对强弱结构而非绝对行业排名。 4. 金额量纲隔离：鉴于不同地区公示立项金额存在万元/元单位混杂且部分项目未公示金额，对标核心指标聚焦立项数量、高阶层级结构、资质储备与发明授权。科大讯飞获批立项明细：上游 total=33，按单页 50 条预计 1 页，实际请求 1 页、取得 33 条，未纳入 0 条；已完整采集，停止原因 total_exhausted。中科寒武纪获批立项明细：上游 total=4，按单页 50 条预计 1 页，实际请求 1 页、取得 4 条，未纳入 0 条；已完整采集，停止原因 total_exhausted。海康威视获批立项明细：上游 total=34，按单页 50 条预计 1 页，实际请求 1 页、取得 34 条，未纳入 0 条；已完整采集，停止原因 total_exhausted。"
+  },
+  "core_analysis": {
+    "scenario_mode": "compare",
+    "sections": [
+      {
+        "key": "policy_compare",
+        "title": "多企业政策立项与科创资质对标",
+        "kind": "custom"
+      }
+    ],
+    "policy_compare": {
+      "enterprises": [
+        "科大讯飞股份有限公司",
+        "中科寒武纪科技股份有限公司",
+        "杭州海康威视数字技术股份有限公司"
+      ],
+      "subject_name": "科大讯飞 vs 中科寒武纪 vs 海康威视",
+      "as_of": "2026-12-09",
+      "peers": [
+        {
+          "name": "科大讯飞股份有限公司",
+          "short_name": "科大讯飞",
+          "found_time": "1999-12-30",
+          "province": "安徽省",
+          "approved_total": 33,
+          "approved_fetched": 32,
+          "national": 10,
+          "provincial": 20,
+          "municipal": 3,
+          "district": 0,
+          "high_tier": 30,
+          "high_tier_pct": 90.9,
+          "agency_count": 11,
+          "top_agencies": "安徽省科学技术厅(8)、安徽省经济和信息化厅(6)、中华人民共和国国家发展和改革委员会(2)",
+          "peak_year": "2019 (11项)",
+          "year_map": {
+            "2019": 11,
+            "2020": 8,
+            "2021": 5,
+            "2022": 7
+          },
+          "honor_total": 34,
+          "national_active_honors": 3,
+          "active_hitech": true,
+          "hitech_status": "在期有效",
+          "key_honors": "企业技术中心、重点实验室、高新技术企业",
+          "patent_total": 9016,
+          "invention_lic": 2151,
+          "invention_app": 4511,
+          "utility": 1005,
+          "design": 1349,
+          "invention_lic_pct": 23.9
+        },
+        {
+          "name": "中科寒武纪科技股份有限公司",
+          "short_name": "中科寒武纪",
+          "found_time": "2016-03-15",
+          "province": "北京市",
+          "approved_total": 4,
+          "approved_fetched": 4,
+          "national": 3,
+          "provincial": 1,
+          "municipal": 0,
+          "district": 0,
+          "high_tier": 4,
+          "high_tier_pct": 100.0,
+          "agency_count": 3,
+          "top_agencies": "国家知识产权局(2)、北京市人力资源和社会保障局(1)、北京市科学技术委员会(1)",
+          "peak_year": "2022 (2项)",
+          "year_map": {
+            "2019": 1,
+            "2022": 2
+          },
+          "honor_total": 11,
+          "national_active_honors": 1,
+          "active_hitech": true,
+          "hitech_status": "在期有效",
+          "key_honors": "专利预审备案企业、高新技术企业",
+          "patent_total": 1342,
+          "invention_lic": 556,
+          "invention_app": 750,
+          "utility": 14,
+          "design": 22,
+          "invention_lic_pct": 41.4
+        },
+        {
+          "name": "杭州海康威视数字技术股份有限公司",
+          "short_name": "海康威视",
+          "found_time": "2001-11-30",
+          "province": "浙江省",
+          "approved_total": 34,
+          "approved_fetched": 29,
+          "national": 10,
+          "provincial": 18,
+          "municipal": 5,
+          "district": 1,
+          "high_tier": 28,
+          "high_tier_pct": 82.4,
+          "agency_count": 14,
+          "top_agencies": "丽水市政府(6)、浙江省科学技术厅(6)、浙江省经济和信息化厅(4)",
+          "peak_year": "2022 (8项)",
+          "year_map": {
+            "2019": 4,
+            "2020": 3,
+            "2021": 5,
+            "2022": 8,
+            "2023": 8
+          },
+          "honor_total": 25,
+          "national_active_honors": 2,
+          "active_hitech": false,
+          "hitech_status": "待核最新续审",
+          "key_honors": "专利预审备案企业、企业技术中心、工业设计中心、绿色工厂",
+          "patent_total": 10326,
+          "invention_lic": 4318,
+          "invention_app": 2142,
+          "utility": 1398,
+          "design": 2468,
+          "invention_lic_pct": 41.8
+        }
+      ],
+      "agency_compare": [
+        {
+          "agency": "国家知识产权局",
+          "peer_count": 3,
+          "total": 5,
+          "scope": "多企共同归口",
+          "breakdown": "科大讯飞: 2项 ｜ 中科寒武纪: 2项 ｜ 海康威视: 1项"
+        },
+        {
+          "agency": "中华人民共和国国家发展和改革委员会",
+          "peer_count": 2,
+          "total": 3,
+          "scope": "多企共同归口",
+          "breakdown": "科大讯飞: 2项 ｜ 海康威视: 1项"
+        },
+        {
+          "agency": "安徽省科学技术厅",
+          "peer_count": 1,
+          "total": 8,
+          "scope": "单企专属归口",
+          "breakdown": "科大讯飞: 8项"
+        },
+        {
+          "agency": "丽水市政府",
+          "peer_count": 1,
+          "total": 6,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 6项"
+        },
+        {
+          "agency": "安徽省经济和信息化厅",
+          "peer_count": 1,
+          "total": 6,
+          "scope": "单企专属归口",
+          "breakdown": "科大讯飞: 6项"
+        },
+        {
+          "agency": "浙江省科学技术厅",
+          "peer_count": 1,
+          "total": 6,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 6项"
+        },
+        {
+          "agency": "浙江省经济和信息化厅",
+          "peer_count": 1,
+          "total": 4,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 4项"
+        },
+        {
+          "agency": "杭州市市场监督管理局",
+          "peer_count": 1,
+          "total": 3,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 3项"
+        },
+        {
+          "agency": "合肥市市场监督管理局",
+          "peer_count": 1,
+          "total": 2,
+          "scope": "单企专属归口",
+          "breakdown": "科大讯飞: 2项"
+        },
+        {
+          "agency": "安徽省发展和改革委员会",
+          "peer_count": 1,
+          "total": 2,
+          "scope": "单企专属归口",
+          "breakdown": "科大讯飞: 2项"
+        },
+        {
+          "agency": "安徽省商务厅",
+          "peer_count": 1,
+          "total": 2,
+          "scope": "单企专属归口",
+          "breakdown": "科大讯飞: 2项"
+        },
+        {
+          "agency": "安徽省市场监督管理局",
+          "peer_count": 1,
+          "total": 2,
+          "scope": "单企专属归口",
+          "breakdown": "科大讯飞: 2项"
+        },
+        {
+          "agency": "广东省市场监督管理局（知识产权局）",
+          "peer_count": 1,
+          "total": 2,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 2项"
+        },
+        {
+          "agency": "深圳市市场监督管理局（深圳市知识产权局）",
+          "peer_count": 1,
+          "total": 2,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 2项"
+        },
+        {
+          "agency": "北京市人力资源和社会保障局",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "中科寒武纪: 1项"
+        },
+        {
+          "agency": "北京市科学技术委员会",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "中科寒武纪: 1项"
+        },
+        {
+          "agency": "合肥市发展和改革委员会",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "科大讯飞: 1项"
+        },
+        {
+          "agency": "安徽省工业和信息化厅",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "科大讯飞: 1项"
+        },
+        {
+          "agency": "杭州市商务局",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 1项"
+        },
+        {
+          "agency": "杭州市科学技术局",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 1项"
+        },
+        {
+          "agency": "浙江省人力资源和社会保障厅",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 1项"
+        },
+        {
+          "agency": "浙江省发展和改革委员会",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 1项"
+        },
+        {
+          "agency": "浙江省商务厅",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 1项"
+        },
+        {
+          "agency": "浙江省市场监督管理局",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "海康威视: 1项"
+        },
+        {
+          "agency": "湖南省工业和信息化厅",
+          "peer_count": 1,
+          "total": 1,
+          "scope": "单企专属归口",
+          "breakdown": "科大讯飞: 1项"
+        }
+      ],
+      "qual_matrix": [
+        {
+          "qual_type": "知识产权示范企业",
+          "holder_count": 3,
+          "holders": "科大讯飞、中科寒武纪、海康威视",
+          "missing": "全员覆盖",
+          "gap_tip": "全员标配资质（重点盯防续审有效期）"
+        },
+        {
+          "qual_type": "高新技术企业",
+          "holder_count": 3,
+          "holders": "科大讯飞、中科寒武纪、海康威视",
+          "missing": "全员覆盖",
+          "gap_tip": "全员标配资质（重点盯防续审有效期）"
+        },
+        {
+          "qual_type": "专利预审备案企业",
+          "holder_count": 2,
+          "holders": "中科寒武纪、海康威视",
+          "missing": "科大讯飞",
+          "gap_tip": "科大讯飞 可参考同行路径补齐申报"
+        },
+        {
+          "qual_type": "企业技术中心",
+          "holder_count": 2,
+          "holders": "科大讯飞、海康威视",
+          "missing": "中科寒武纪",
+          "gap_tip": "中科寒武纪 可参考同行路径补齐申报"
+        },
+        {
+          "qual_type": "工业设计中心",
+          "holder_count": 2,
+          "holders": "科大讯飞、海康威视",
+          "missing": "中科寒武纪",
+          "gap_tip": "中科寒武纪 可参考同行路径补齐申报"
+        },
+        {
+          "qual_type": "重点实验室",
+          "holder_count": 2,
+          "holders": "科大讯飞、海康威视",
+          "missing": "中科寒武纪",
+          "gap_tip": "中科寒武纪 可参考同行路径补齐申报"
+        },
+        {
+          "qual_type": "工程技术研究中心",
+          "holder_count": 1,
+          "holders": "海康威视",
+          "missing": "科大讯飞、中科寒武纪",
+          "gap_tip": "科大讯飞、中科寒武纪 可参考同行路径补齐申报"
+        },
+        {
+          "qual_type": "独角兽企业",
+          "holder_count": 1,
+          "holders": "中科寒武纪",
+          "missing": "科大讯飞、海康威视",
+          "gap_tip": "科大讯飞、海康威视 可参考同行路径补齐申报"
+        },
+        {
+          "qual_type": "瞪羚企业",
+          "holder_count": 1,
+          "holders": "中科寒武纪",
+          "missing": "科大讯飞、海康威视",
+          "gap_tip": "科大讯飞、海康威视 可参考同行路径补齐申报"
+        },
+        {
+          "qual_type": "知识产权优势企业",
+          "holder_count": 1,
+          "holders": "中科寒武纪",
+          "missing": "科大讯飞、海康威视",
+          "gap_tip": "科大讯飞、海康威视 可参考同行路径补齐申报"
+        },
+        {
+          "qual_type": "绿色工厂",
+          "holder_count": 1,
+          "holders": "海康威视",
+          "missing": "科大讯飞、中科寒武纪",
+          "gap_tip": "科大讯飞、中科寒武纪 可参考同行路径补齐申报"
+        }
+      ],
+      "approved_ledger": [
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "安徽省（国家级）高新技术企业认定",
+          "agency": "安徽省科学技术厅",
+          "level": "国家级",
+          "year": "-",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "安徽省企业技术中心认定",
+          "agency": "安徽省工业和信息化厅",
+          "level": "省级",
+          "year": "-",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "合肥市知识产权运营服务体系建设项目（专利密集型产品认定）",
+          "agency": "合肥市市场监督管理局",
+          "level": "市级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "安徽省专利奖",
+          "agency": "-",
+          "level": "省级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "安徽省质量基础设施标准化专项项目",
+          "agency": "-",
+          "level": "省级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "安徽省人工智能产业创新发展专项资金（支持项目建设）",
+          "agency": "安徽省发展和改革委员会",
+          "level": "省级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "国家知识产权示范企业认定",
+          "agency": "国家知识产权局",
+          "level": "国家级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "国家级企业技术中心评价项目",
+          "agency": "中华人民共和国国家发展和改革委员会",
+          "level": "国家级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "制造业与互联网融合发展试点示范认定",
+          "agency": "湖南省工业和信息化厅",
+          "level": "省级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "安徽省中国声谷建设（企业宣传推荐活动经费补助项目）",
+          "agency": "安徽省经济和信息化厅",
+          "level": "国家级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "安徽省科技保险补助",
+          "agency": "安徽省科学技术厅",
+          "level": "省级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "国家级产教融合型企业认定",
+          "agency": "中华人民共和国国家发展和改革委员会",
+          "level": "国家级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "中国质量奖",
+          "agency": "-",
+          "level": "国家级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "优秀智能家居产品、成套智能家居系统奖励",
+          "agency": "安徽省经济和信息化厅",
+          "level": "省级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "国家高新技术企业认定",
+          "agency": "安徽省科学技术厅",
+          "level": "国家级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "承接国际服务外包业务支持",
+          "agency": "安徽省商务厅",
+          "level": "省级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "首台（套）重大技术装备和示范应用补助",
+          "agency": "安徽省经济和信息化厅",
+          "level": "省级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "安徽省制造业高端品牌培育企业",
+          "agency": "安徽省市场监督管理局",
+          "level": "省级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "省自然科学基金项目",
+          "agency": "安徽省科学技术厅",
+          "level": "省级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "国家级企业技术中心认定",
+          "agency": "-",
+          "level": "国家级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "专利权质押贷款补助",
+          "agency": "安徽省市场监督管理局",
+          "level": "省级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "科学技术奖励",
+          "agency": "安徽省科学技术厅",
+          "level": "省级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "制造业创新中心认定",
+          "agency": "安徽省经济和信息化厅",
+          "level": "省级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "高新技术企业成长支持",
+          "agency": "合肥市发展和改革委员会",
+          "level": "市级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "国家知识产权示范企业认定",
+          "agency": "国家知识产权局",
+          "level": "国家级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "重大专项项目研发资助",
+          "agency": "安徽省科学技术厅",
+          "level": "省级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "中央引导地方科技发展专项-长三角国家技术创新中心安徽中心",
+          "agency": "安徽省科学技术厅",
+          "level": "国家级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "承接国际服务外包业务支持",
+          "agency": "安徽省商务厅",
+          "level": "省级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "重大新兴产业工程和重大新兴产业专项省级引导资金",
+          "agency": "安徽省发展和改革委员会",
+          "level": "省级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "引资引智引技项目",
+          "agency": "安徽省经济和信息化厅",
+          "level": "省级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "省重点研究与开发计划项目",
+          "agency": "安徽省科学技术厅",
+          "level": "省级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "project_name": "首台（套）重大技术装备和示范应用补助",
+          "agency": "安徽省经济和信息化厅",
+          "level": "省级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "project_name": "北京市（国家级）高新技术企业认定",
+          "agency": "北京市科学技术委员会",
+          "level": "国家级",
+          "year": "-",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "project_name": "北京市博士后科研工作站认定",
+          "agency": "北京市人力资源和社会保障局",
+          "level": "省级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "project_name": "国家知识产权示范企业认定",
+          "agency": "国家知识产权局",
+          "level": "国家级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "project_name": "国家知识产权示范企业认定",
+          "agency": "国家知识产权局",
+          "level": "国家级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "浙江省（国家级）高新技术企业认定",
+          "agency": "浙江省科学技术厅",
+          "level": "国家级",
+          "year": "-",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "浙江省重点实验室认定",
+          "agency": "浙江省科学技术厅",
+          "level": "省级",
+          "year": "-",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "浙江省（国家级）绿色制造——绿色工厂认定",
+          "agency": "浙江省经济和信息化厅",
+          "level": "国家级",
+          "year": "-",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "浙江省工业设计中心认定",
+          "agency": "浙江省经济和信息化厅",
+          "level": "省级",
+          "year": "-",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "浙江省工业设计中心——企业工业设计中心",
+          "agency": "浙江省经济和信息化厅",
+          "level": "省级",
+          "year": "-",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "浙江省（国家级）企业技术中心认定",
+          "agency": "浙江省经济和信息化厅",
+          "level": "国家级",
+          "year": "-",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "丽水市省级研发机构",
+          "agency": "丽水市政府",
+          "level": "省级",
+          "year": "2023",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "杭州市省级重点研发项目市级配套补助",
+          "agency": "杭州市科学技术局",
+          "level": "国家级",
+          "year": "2023",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "浙江省科技领军企业认定",
+          "agency": "浙江省科学技术厅",
+          "level": "省级",
+          "year": "2023",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "国家级网络安全技术应用试点示范项目",
+          "agency": "-",
+          "level": "国家级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "国家知识产权示范企业认定",
+          "agency": "国家知识产权局",
+          "level": "国家级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "浙江省科学技术奖提名",
+          "agency": "浙江省科学技术厅",
+          "level": "省级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "“浙江出口名牌”培育",
+          "agency": "浙江省商务厅",
+          "level": "省级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "浙江省知识产权示范企业认定",
+          "agency": "浙江省市场监督管理局",
+          "level": "省级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "国家级企业技术中心评价项目",
+          "agency": "中华人民共和国国家发展和改革委员会",
+          "level": "国家级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "省级重点实验室认定",
+          "agency": "浙江省科学技术厅",
+          "level": "省级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "省级地方标准制修订计划项目",
+          "agency": "广东省市场监督管理局（知识产权局）",
+          "level": "省级",
+          "year": "2022",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "高价值专利组合项目",
+          "agency": "杭州市市场监督管理局",
+          "level": "市级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "省级地方标准制修订计划项目",
+          "agency": "广东省市场监督管理局（知识产权局）",
+          "level": "省级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "中国质量奖",
+          "agency": "-",
+          "level": "国家级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "省工程研究中心政策奖励",
+          "agency": "浙江省发展和改革委员会",
+          "level": "省级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "产业知识产权联盟资助项目",
+          "agency": "杭州市市场监督管理局",
+          "level": "市级",
+          "year": "2021",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "“钱江人才计划”C、D类项目择优资助",
+          "agency": "浙江省人力资源和社会保障厅",
+          "level": "省级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "中央引导地方科技发展计划",
+          "agency": "浙江省科学技术厅",
+          "level": "国家级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "国家级企业技术中心认定",
+          "agency": "-",
+          "level": "国家级",
+          "year": "2020",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "“一带一路”区域标准制定修订项目",
+          "agency": "深圳市市场监督管理局（深圳市知识产权局）",
+          "level": "区县/园区级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "深圳市地方标准制修订计划项目",
+          "agency": "深圳市市场监督管理局（深圳市知识产权局）",
+          "level": "市级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "服务贸易示范园区认定",
+          "agency": "杭州市商务局",
+          "level": "市级",
+          "year": "2019",
+          "amount": "未公示金额"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "project_name": "专利试点企业",
+          "agency": "杭州市市场监督管理局",
+          "level": "市级",
+          "year": "2019",
+          "amount": "未公示金额"
+        }
+      ],
+      "honors_ledger": [
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "高新技术企业",
+          "level": "国家级",
+          "authority": "全国高新技术企业认定管理工作领导小组办公室",
+          "begin_date": "2026-12-07",
+          "end_date": "2029-12-07",
+          "status": "在期有效"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "企业技术中心",
+          "level": "国家级",
+          "authority": "中华人民共和国国家发展和改革委员会",
+          "begin_date": "2026-06-02",
+          "end_date": "2029-06-02",
+          "status": "在期有效"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "重点实验室",
+          "level": "国家级",
+          "authority": "青塔",
+          "begin_date": "2025-01-30",
+          "end_date": "2028-01-30",
+          "status": "在期有效"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "企业技术中心",
+          "level": "省级",
+          "authority": "安徽省经济和信息化厅",
+          "begin_date": "2024-04-01",
+          "end_date": "2027-04-01",
+          "status": "在期有效"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "高新技术企业",
+          "level": "国家级",
+          "authority": "高新技术企业认定管理工作网",
+          "begin_date": "2023-12-07",
+          "end_date": "2026-12-07",
+          "status": "已到期(2天前)"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "工业设计中心",
+          "level": "国家级",
+          "authority": "中华人民共和国工业和信息化部",
+          "begin_date": "2023-11-16",
+          "end_date": "2026-11-16",
+          "status": "已到期(23天前)"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "重点实验室",
+          "level": "省级",
+          "authority": "安徽省科学技术厅",
+          "begin_date": "2023-07-20",
+          "end_date": "2026-07-20",
+          "status": "已到期(142天前)"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "企业技术中心",
+          "level": "国家级",
+          "authority": "国家发展和改革委员会",
+          "begin_date": "2023-02-22",
+          "end_date": "2026-02-22",
+          "status": "已到期(290天前)"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "企业技术中心",
+          "level": "国家级",
+          "authority": "国家发展改革委，科技部，财政部，海关总署，税务总局",
+          "begin_date": "2023-02-02",
+          "end_date": "2026-01-31",
+          "status": "已到期(312天前)"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "知识产权示范企业",
+          "level": "国家级",
+          "authority": "国家知识产权局",
+          "begin_date": "2022-10-31",
+          "end_date": "2025-10-31",
+          "status": "已到期(404天前)"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "高新技术企业（GR202034002985）",
+          "level": "国家级",
+          "authority": "安徽省认定机构办公室",
+          "begin_date": "2020-10-30",
+          "end_date": "2023-10-30",
+          "status": "历史批次(已有新批次续期)"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "高新技术企业（GR201734001505）",
+          "level": "国家级",
+          "authority": "安徽省认定机构办公室",
+          "begin_date": "2017-11-07",
+          "end_date": "2020-11-07",
+          "status": "历史批次(已有新批次续期)"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "高新技术企业（GR201434000921）",
+          "level": "国家级",
+          "authority": "安徽省认定机构办公室",
+          "begin_date": "2014-10-21",
+          "end_date": "2017-10-21",
+          "status": "历史批次(已有新批次续期)"
+        },
+        {
+          "enterprise": "科大讯飞",
+          "full_name": "科大讯飞股份有限公司",
+          "name": "高新技术企业（GF201134000389）",
+          "level": "国家级",
+          "authority": "安徽省认定机构办公室",
+          "begin_date": "2011-10-09",
+          "end_date": "2014-10-09",
+          "status": "历史批次(已有新批次续期)"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "name": "高新技术企业",
+          "level": "国家级",
+          "authority": "全国高新技术企业认定管理工作领导小组办公室",
+          "begin_date": "2026-11-10",
+          "end_date": "2029-11-10",
+          "status": "在期有效"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "name": "高新技术企业",
+          "level": "国家级",
+          "authority": "全国高新技术企业认定管理工作领导小组办公室",
+          "begin_date": "2023-10-26",
+          "end_date": "2026-10-26",
+          "status": "已到期(44天前)"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "name": "专利预审备案企业",
+          "level": "省级",
+          "authority": "中国(北京)知识产权保护中心",
+          "begin_date": "2023-05-05",
+          "end_date": "-",
+          "status": "长期/未披露截止日"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "name": "知识产权示范企业",
+          "level": "国家级",
+          "authority": "国家知识产权局",
+          "begin_date": "2022-10-31",
+          "end_date": "2025-10-31",
+          "status": "已到期(404天前)"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "name": "高新技术企业",
+          "level": "国家级",
+          "authority": "全国高新技术企业认定管理工作领导小组办公室",
+          "begin_date": "2020-12-02",
+          "end_date": "2023-12-02",
+          "status": "已到期(1103天前)"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "name": "瞪羚企业",
+          "level": "省级",
+          "authority": "北京市科学技术委员会",
+          "begin_date": "2020-12-02",
+          "end_date": "2023-12-02",
+          "status": "已到期(1103天前)"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "name": "独角兽企业",
+          "level": "全球",
+          "authority": "胡润研究院",
+          "begin_date": "2020-08-04",
+          "end_date": "2023-08-04",
+          "status": "已到期(1223天前)"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "name": "知识产权优势企业",
+          "level": "国家级",
+          "authority": "中国政府网",
+          "begin_date": "2019-12-20",
+          "end_date": "2022-12-20",
+          "status": "已到期(1450天前)"
+        },
+        {
+          "enterprise": "中科寒武纪",
+          "full_name": "中科寒武纪科技股份有限公司",
+          "name": "高新技术企业",
+          "level": "国家级",
+          "authority": "全国高新技术企业认定管理工作领导小组办公室",
+          "begin_date": "2017-12-06",
+          "end_date": "2020-12-06",
+          "status": "已到期(2194天前)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "企业技术中心",
+          "level": "国家级",
+          "authority": "中华人民共和国国家发展和改革委员会",
+          "begin_date": "2026-06-02",
+          "end_date": "2029-06-02",
+          "status": "在期有效"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "专利预审备案企业",
+          "level": "省级",
+          "authority": "中国(浙江)知识产权保护中心",
+          "begin_date": "2026-04-30",
+          "end_date": "-",
+          "status": "长期/未披露截止日"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "绿色工厂",
+          "level": "国家级",
+          "authority": "工业和信息化部",
+          "begin_date": "2026-02-05",
+          "end_date": "2029-02-05",
+          "status": "在期有效"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "工业设计中心",
+          "level": "省级",
+          "authority": "浙江省中小企业公共服务平台",
+          "begin_date": "2025-11-20",
+          "end_date": "2028-11-20",
+          "status": "在期有效"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "重点实验室",
+          "level": "省级",
+          "authority": "浙江省科学技术厅",
+          "begin_date": "2024-02-07",
+          "end_date": "2027-02-07",
+          "status": "即将到期(剩60天)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "高新技术企业",
+          "level": "国家级",
+          "authority": "高新技术企业认定管理工作网",
+          "begin_date": "2023-12-08",
+          "end_date": "2026-12-08",
+          "status": "已到期(1天前)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "企业技术中心",
+          "level": "国家级",
+          "authority": "国家发展和改革委员会",
+          "begin_date": "2023-02-22",
+          "end_date": "2026-02-22",
+          "status": "已到期(290天前)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "知识产权示范企业",
+          "level": "国家级",
+          "authority": "国家知识产权局",
+          "begin_date": "2022-10-31",
+          "end_date": "2025-10-31",
+          "status": "已到期(404天前)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "企业技术中心",
+          "level": "国家级",
+          "authority": "国家发展改革委",
+          "begin_date": "2022-02-15",
+          "end_date": "2025-02-15",
+          "status": "已到期(662天前)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "工程技术研究中心",
+          "level": "省级",
+          "authority": "浙江省科技厅",
+          "begin_date": "2022-01-05",
+          "end_date": "2025-01-05",
+          "status": "已到期(703天前)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "高新技术企业（GR202033003001）",
+          "level": "国家级",
+          "authority": "浙江省认定机构办公室",
+          "begin_date": "2020-12-01",
+          "end_date": "2023-12-01",
+          "status": "已到期(需核验新批次续审)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "高新技术企业（GR201733002816）",
+          "level": "国家级",
+          "authority": "浙江省认定机构办公室",
+          "begin_date": "2017-11-13",
+          "end_date": "2020-11-13",
+          "status": "已到期(需核验新批次续审)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "高新技术企业（GR201433000625）",
+          "level": "国家级",
+          "authority": "浙江省认定机构办公室",
+          "begin_date": "2014-09-29",
+          "end_date": "2017-09-29",
+          "status": "已到期(需核验新批次续审)"
+        },
+        {
+          "enterprise": "海康威视",
+          "full_name": "杭州海康威视数字技术股份有限公司",
+          "name": "高新技术企业（GF201133000414）",
+          "level": "国家级",
+          "authority": "浙江省认定机构办公室",
+          "begin_date": "2011-10-14",
+          "end_date": "2014-10-14",
+          "status": "已到期(需核验新批次续审)"
+        }
+      ],
+      "charts": {
+        "level_bar": {
+          "type": "bar",
+          "orient": "v",
+          "names": [
+            "国家级",
+            "省级",
+            "市级",
+            "区级"
+          ],
+          "series": [
+            {
+              "name": "科大讯飞",
+              "data": [
+                10,
+                20,
+                3,
+                0
+              ]
+            },
+            {
+              "name": "中科寒武纪",
+              "data": [
+                3,
+                1,
+                0,
+                0
+              ]
+            },
+            {
+              "name": "海康威视",
+              "data": [
+                10,
+                18,
+                5,
+                1
+              ]
+            }
+          ],
+          "unit": "项"
+        },
+        "year_line": {
+          "type": "line",
+          "area": false,
+          "x": [
+            "2019",
+            "2020",
+            "2021",
+            "2022",
+            "2023"
+          ],
+          "series": [
+            {
+              "name": "科大讯飞",
+              "data": [
+                11,
+                8,
+                5,
+                7,
+                0
+              ]
+            },
+            {
+              "name": "中科寒武纪",
+              "data": [
+                1,
+                0,
+                0,
+                2,
+                0
+              ]
+            },
+            {
+              "name": "海康威视",
+              "data": [
+                4,
+                3,
+                5,
+                8,
+                8
+              ]
+            }
+          ]
+        },
+        "patent_bar": {
+          "type": "bar",
+          "orient": "v",
+          "names": [
+            "发明授权",
+            "发明申请",
+            "实用新型",
+            "外观设计"
+          ],
+          "series": [
+            {
+              "name": "科大讯飞",
+              "data": [
+                2151,
+                4511,
+                1005,
+                1349
+              ]
+            },
+            {
+              "name": "中科寒武纪",
+              "data": [
+                556,
+                750,
+                14,
+                22
+              ]
+            },
+            {
+              "name": "海康威视",
+              "data": [
+                4318,
+                2142,
+                1398,
+                2468
+              ]
+            }
+          ],
+          "unit": "件"
+        },
+        "radar": {
+          "type": "radar",
+          "indicators": [
+            {
+              "name": "历史立项总量",
+              "max": 100
+            },
+            {
+              "name": "国家+省级高阶立项",
+              "max": 100
+            },
+            {
+              "name": "荣誉资质总量",
+              "max": 100
+            },
+            {
+              "name": "发明专利授权",
+              "max": 100
+            },
+            {
+              "name": "归口部门广度",
+              "max": 100
+            }
+          ],
+          "series": [
+            {
+              "name": "科大讯飞",
+              "value": [
+                97.1,
+                100.0,
+                100.0,
+                49.8,
+                78.6
+              ]
+            },
+            {
+              "name": "中科寒武纪",
+              "value": [
+                11.8,
+                13.3,
+                32.4,
+                12.9,
+                21.4
+              ]
+            },
+            {
+              "name": "海康威视",
+              "value": [
+                100.0,
+                93.3,
+                73.5,
+                100.0,
+                100.0
+              ]
+            }
+          ]
+        }
+      },
+      "executive_highlights": [
+        {
+          "tone": "navy",
+          "tag": "立项体量与高阶结构",
+          "title": "海康威视立项总量领跑（34项），科大讯飞国家+省级高阶项目居首（30项）",
+          "body": "本次对标 3 家企业合计获批立项 71 项（已全量拉取明细 65 条）：科大讯飞 33 项（国家 10/省 20，高阶占 90.9%）；中科寒武纪 4 项（国家 3/省 1，高阶占 100.0%）；海康威视 34 项（国家 10/省 18，高阶占 82.4%）。"
+        },
+        {
+          "tone": "ok",
+          "tag": "荣誉资质与差距对照",
+          "title": "科大讯飞荣誉总量领先（34项），识别 9 类差异化资质路径",
+          "body": "三方累计公开荣誉资质 70 项，各具差异化国家级平台标签（科大讯飞：企业技术中心、重点实验室、高新技术企业；中科寒武纪：专利预审备案企业、高新技术企业；海康威视：专利预审备案企业、企业技术中心、工业设计中心、绿色工厂）。建议结合同行独占国家级平台资质清单评估可复制的补齐申报路径。"
+        },
+        {
+          "tone": "accent",
+          "tag": "专利壁垒与申报硬实力",
+          "title": "海康威视发明授权储备居首（4,318件，占其专利 41.8%）",
+          "body": "三方专利总量合计 20,684 件，其中：科大讯飞 总计 9,016 件（发明授权 2,151 件）；中科寒武纪 总计 1,342 件（发明授权 556 件）；海康威视 总计 10,326 件（发明授权 4,318 件）。重点 I 类发明专利储备直接决定国家重点研发计划与揭榜挂帅项目竞争力。"
+        },
+        {
+          "tone": "warn",
+          "tag": "归口重合与续审提醒",
+          "title": "发现 2 个共同归口主管机构，检出 5 项资质到期核验提醒",
+          "body": "多方共同获批的归口部门包括「国家知识产权局、中华人民共和国国家发展和改革委员会」等 2 个。 需特别关注到期核验：海康威视「重点实验室」(2027-02-07，即将到期(剩60天))；海康威视「高新技术企业（GR202033003001）」(2023-12-01，已到期(需核验新批次续审))。"
+        }
+      ],
+      "caliber_formal": {
+        "data_scope": "横向对标主体共 3 家：科大讯飞股份有限公司、中科寒武纪科技股份有限公司、杭州海康威视数字技术股份有限公司；覆盖全量获批立项统计与明细 65/71 项、高企证书与荣誉资质（累计 70 项）及全量专利结构统计（累计 20,684 件）。",
+        "reference_basis": "国家及各级地方科技/工信/发改立项公示数据库、全国高新技术企业认定备案记录、公开荣誉资质公示库及国家知识产权局公开专利统计数据。",
+        "attention_points": [
+          "主体口径一致：本对标严格限定于传入的各母公司/法人主体名称，不含其下属子公司名下单独申报获批的立项与专利，评估集团整体承接力时请知悉主体边界。",
+          "荣誉明细截断说明：公开荣誉资质查询展示近期最具代表性的前 10 项明细并返回全量总数，横向体量对比以全量荣誉总数为准，标签差距分析基于近期公开代表资质。",
+          "相对雷达口径：五维竞争力雷达图以本次参与对标企业中的各维度最大值为 100 分做相对归一化，用于直观呈现同行间相对强弱结构而非绝对行业排名。",
+          "金额量纲隔离：鉴于不同地区公示立项金额存在万元/元单位混杂且部分项目未公示金额，对标核心指标聚焦立项数量、高阶层级结构、资质储备与发明授权。"
+        ],
+        "attention_text": "1. 主体口径一致：本对标严格限定于传入的各母公司/法人主体名称，不含其下属子公司名下单独申报获批的立项与专利，评估集团整体承接力时请知悉主体边界。 2. 荣誉明细截断说明：公开荣誉资质查询展示近期最具代表性的前 10 项明细并返回全量总数，横向体量对比以全量荣誉总数为准，标签差距分析基于近期公开代表资质。 3. 相对雷达口径：五维竞争力雷达图以本次参与对标企业中的各维度最大值为 100 分做相对归一化，用于直观呈现同行间相对强弱结构而非绝对行业排名。 4. 金额量纲隔离：鉴于不同地区公示立项金额存在万元/元单位混杂且部分项目未公示金额，对标核心指标聚焦立项数量、高阶层级结构、资质储备与发明授权。"
+      },
+      "data_hygiene": {
+        "raw_records": 71,
+        "dedup_removed": 6,
+        "clean_records": 65,
+        "open_windows": 0,
+        "closing_soon": 0,
+        "expired_archive": 0,
+        "anomaly_count": 0,
+        "anomalies": [],
+        "datasets": [
+          {
+            "dataset": "科大讯飞获批立项",
+            "raw_count": 33,
+            "dedup_removed": 1,
+            "clean_count": 32,
+            "open_count": 0,
+            "closing_soon_count": 0,
+            "expired_count": 0,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "中科寒武纪获批立项",
+            "raw_count": 4,
+            "dedup_removed": 0,
+            "clean_count": 4,
+            "open_count": 0,
+            "closing_soon_count": 0,
+            "expired_count": 0,
+            "anomaly_count": 0,
+            "anomalies": []
+          },
+          {
+            "dataset": "海康威视获批立项",
+            "raw_count": 34,
+            "dedup_removed": 5,
+            "clean_count": 29,
+            "open_count": 0,
+            "closing_soon_count": 0,
+            "expired_count": 0,
+            "anomaly_count": 0,
+            "anomalies": []
+          }
+        ],
+        "summary_text": "核查政策/项目原始记录 71 条，去重清洗后有效 65 条；按(ID/标题+发文日)去重剔除 6 条。",
+        "findings_and_actions": [
+          {
+            "问题类型": "多企业全量立项明细对齐与去重",
+            "发现情况": "对 3 家企业合计扫描 71 条立项记录，去重 6 条，完整收录 65 条有效获批明细。",
+            "处理方式": "所有企业均按统一立项层级（国家/省/市/区）与归口部门口径归一化对齐。"
+          },
+          {
+            "问题类型": "历年公示补贴金额量纲混杂隔离",
+            "发现情况": "科大讯飞 的历年资助金额统计中存在万元与元单位混杂记录。",
+            "处理方式": "横向对标主动剔除异构金额加总，改以全量立项数、高阶层级占比、荣誉资质与发明授权作为可比硬指标。"
+          },
+          {
+            "问题类型": "高企与荣誉资质到期临期预警",
+            "发现情况": "检出部分主体历史高企证书或荣誉资质临近/到达截止日：海康威视「重点实验室」(2027-02-07，即将到期(剩60天))；海康威视「高新技术企业（GR202033003001）」(2023-12-01，已到期(需核验新批次续审))；海康威视「高新技术企业（GR201733002816）」(2020-11-13，已到期(需核验新批次续审))。",
+            "处理方式": "已对照荣誉资质最新公示批次做双源校验，并对尚未检出新续批次的主体标注「待核最新续审」。"
+          }
+        ]
+      }
+    }
+  },
+  "representative_records": [
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "安徽省（国家级）高新技术企业认定",
+      "归口部门": "安徽省科学技术厅",
+      "级别": "国家级",
+      "年份": "-"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "安徽省企业技术中心认定",
+      "归口部门": "安徽省工业和信息化厅",
+      "级别": "省级",
+      "年份": "-"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "合肥市知识产权运营服务体系建设项目（专利密集型产品认定）",
+      "归口部门": "合肥市市场监督管理局",
+      "级别": "市级",
+      "年份": "2022"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "安徽省专利奖",
+      "归口部门": "-",
+      "级别": "省级",
+      "年份": "2022"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "安徽省质量基础设施标准化专项项目",
+      "归口部门": "-",
+      "级别": "省级",
+      "年份": "2022"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "安徽省人工智能产业创新发展专项资金（支持项目建设）",
+      "归口部门": "安徽省发展和改革委员会",
+      "级别": "省级",
+      "年份": "2022"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "国家知识产权示范企业认定",
+      "归口部门": "国家知识产权局",
+      "级别": "国家级",
+      "年份": "2022"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "国家级企业技术中心评价项目",
+      "归口部门": "中华人民共和国国家发展和改革委员会",
+      "级别": "国家级",
+      "年份": "2022"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "制造业与互联网融合发展试点示范认定",
+      "归口部门": "湖南省工业和信息化厅",
+      "级别": "省级",
+      "年份": "2021"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "安徽省中国声谷建设（企业宣传推荐活动经费补助项目）",
+      "归口部门": "安徽省经济和信息化厅",
+      "级别": "国家级",
+      "年份": "2021"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "安徽省科技保险补助",
+      "归口部门": "安徽省科学技术厅",
+      "级别": "省级",
+      "年份": "2021"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "国家级产教融合型企业认定",
+      "归口部门": "中华人民共和国国家发展和改革委员会",
+      "级别": "国家级",
+      "年份": "2021"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "中国质量奖",
+      "归口部门": "-",
+      "级别": "国家级",
+      "年份": "2021"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "优秀智能家居产品、成套智能家居系统奖励",
+      "归口部门": "安徽省经济和信息化厅",
+      "级别": "省级",
+      "年份": "2020"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "国家高新技术企业认定",
+      "归口部门": "安徽省科学技术厅",
+      "级别": "国家级",
+      "年份": "2020"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "承接国际服务外包业务支持",
+      "归口部门": "安徽省商务厅",
+      "级别": "省级",
+      "年份": "2020"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "首台（套）重大技术装备和示范应用补助",
+      "归口部门": "安徽省经济和信息化厅",
+      "级别": "省级",
+      "年份": "2020"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "安徽省制造业高端品牌培育企业",
+      "归口部门": "安徽省市场监督管理局",
+      "级别": "省级",
+      "年份": "2020"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "省自然科学基金项目",
+      "归口部门": "安徽省科学技术厅",
+      "级别": "省级",
+      "年份": "2020"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "国家级企业技术中心认定",
+      "归口部门": "-",
+      "级别": "国家级",
+      "年份": "2020"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "专利权质押贷款补助",
+      "归口部门": "安徽省市场监督管理局",
+      "级别": "省级",
+      "年份": "2020"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "科学技术奖励",
+      "归口部门": "安徽省科学技术厅",
+      "级别": "省级",
+      "年份": "2019"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "制造业创新中心认定",
+      "归口部门": "安徽省经济和信息化厅",
+      "级别": "省级",
+      "年份": "2019"
+    },
+    {
+      "企业": "科大讯飞",
+      "获批立项名称": "高新技术企业成长支持",
+      "归口部门": "合肥市发展和改革委员会",
+      "级别": "市级",
+      "年份": "2019"
+    }
+  ],
+  "insights": [
+    {
+      "feature": "[立项体量与高阶结构] 海康威视立项总量领跑（34项），科大讯飞国家+省级高阶项目居首（30项）",
+      "evidence": "本次对标 3 家企业合计获批立项 71 项（已全量拉取明细 65 条）：科大讯飞 33 项（国家 10/省 20，高阶占 90.9%）；中科寒武纪 4 项（国家 3/省 1，高阶占 100.0%）；海康威视 34 项（国家 10/省 18，高阶占 82.4%）。",
+      "interpretation": "本次对标 3 家企业合计获批立项 71 项（已全量拉取明细 65 条）：科大讯飞 33 项（国家 10/省 20，高阶占 90.9%）；中科寒武纪 4 项（国家 3/省 1，高阶占 100.0%）；海康威视 34 项（国家 10/省 18，高阶占 82.4%）。"
+    },
+    {
+      "feature": "[荣誉资质与差距对照] 科大讯飞荣誉总量领先（34项），识别 9 类差异化资质路径",
+      "evidence": "三方累计公开荣誉资质 70 项，各具差异化国家级平台标签（科大讯飞：企业技术中心、重点实验室、高新技术企业；中科寒武纪：专利预审备案企业、高新技术企业；海康威视：专利预审备案企业、企业技术中心、工业设计中心、绿色工厂）。建议结合同行独占国家级平台资质清单评估可复制的补齐申报路径。",
+      "interpretation": "三方累计公开荣誉资质 70 项，各具差异化国家级平台标签（科大讯飞：企业技术中心、重点实验室、高新技术企业；中科寒武纪：专利预审备案企业、高新技术企业；海康威视：专利预审备案企业、企业技术中心、工业设计中心、绿色工厂）。建议结合同行独占国家级平台资质清单评估可复制的补齐申报路径。"
+    },
+    {
+      "feature": "[专利壁垒与申报硬实力] 海康威视发明授权储备居首（4,318件，占其专利 41.8%）",
+      "evidence": "三方专利总量合计 20,684 件，其中：科大讯飞 总计 9,016 件（发明授权 2,151 件）；中科寒武纪 总计 1,342 件（发明授权 556 件）；海康威视 总计 10,326 件（发明授权 4,318 件）。重点 I 类发明专利储备直接决定国家重点研发计划与揭榜挂帅项目竞争力。",
+      "interpretation": "三方专利总量合计 20,684 件，其中：科大讯飞 总计 9,016 件（发明授权 2,151 件）；中科寒武纪 总计 1,342 件（发明授权 556 件）；海康威视 总计 10,326 件（发明授权 4,318 件）。重点 I 类发明专利储备直接决定国家重点研发计划与揭榜挂帅项目竞争力。"
+    },
+    {
+      "feature": "[归口重合与续审提醒] 发现 2 个共同归口主管机构，检出 5 项资质到期核验提醒",
+      "evidence": "多方共同获批的归口部门包括「国家知识产权局、中华人民共和国国家发展和改革委员会」等 2 个。 需特别关注到期核验：海康威视「重点实验室」(2027-02-07，即将到期(剩60天))；海康威视「高新技术企业（GR202033003001）」(2023-12-01，已到期(需核验新批次续审))。",
+      "interpretation": "多方共同获批的归口部门包括「国家知识产权局、中华人民共和国国家发展和改革委员会」等 2 个。 需特别关注到期核验：海康威视「重点实验室」(2027-02-07，即将到期(剩60天))；海康威视「高新技术企业（GR202033003001）」(2023-12-01，已到期(需核验新批次续审))。"
+    }
+  ],
+  "data_source": {
+    "mcp_server": "policy-mcp-server",
+    "scenario_mode": "compare",
+    "products": [
+      {
+        "name": "立项项目统计",
+        "product_id": "66c702b725f04ab44cd24c9c"
+      },
+      {
+        "name": "企业获批项目明细",
+        "product_id": "66c702b725f04ab44cd24c8f"
+      },
+      {
+        "name": "高新技术企业认证",
+        "product_id": "669f8ec259dda752d9799950"
+      },
+      {
+        "name": "荣誉资质查询",
+        "product_id": "66b71b498dd25dbfbe8b0a9f"
+      },
+      {
+        "name": "专利统计",
+        "product_id": "66d5b7df537c3f61d646c230"
+      },
+      {
+        "name": "企业模糊查询",
+        "product_id": "675cea1f0e009a9ea37edaa1"
+      }
+    ],
+    "generated_at": "2026-12-09T00:01:38+08:00",
+    "dry_run": false,
+    "data_hygiene": {
+      "raw_records": 71,
+      "dedup_removed": 6,
+      "clean_records": 65,
+      "open_windows": 0,
+      "closing_soon": 0,
+      "expired_archive": 0,
+      "anomaly_count": 0,
+      "anomalies": [],
+      "datasets": [
+        {
+          "dataset": "科大讯飞获批立项",
+          "raw_count": 33,
+          "dedup_removed": 1,
+          "clean_count": 32,
+          "open_count": 0,
+          "closing_soon_count": 0,
+          "expired_count": 0,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "中科寒武纪获批立项",
+          "raw_count": 4,
+          "dedup_removed": 0,
+          "clean_count": 4,
+          "open_count": 0,
+          "closing_soon_count": 0,
+          "expired_count": 0,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "海康威视获批立项",
+          "raw_count": 34,
+          "dedup_removed": 5,
+          "clean_count": 29,
+          "open_count": 0,
+          "closing_soon_count": 0,
+          "expired_count": 0,
+          "anomaly_count": 0,
+          "anomalies": []
+        }
+      ],
+      "summary_text": "核查政策/项目原始记录 71 条，去重清洗后有效 65 条；按(ID/标题+发文日)去重剔除 6 条。",
+      "findings_and_actions": [
+        {
+          "问题类型": "多企业全量立项明细对齐与去重",
+          "发现情况": "对 3 家企业合计扫描 71 条立项记录，去重 6 条，完整收录 65 条有效获批明细。",
+          "处理方式": "所有企业均按统一立项层级（国家/省/市/区）与归口部门口径归一化对齐。"
+        },
+        {
+          "问题类型": "历年公示补贴金额量纲混杂隔离",
+          "发现情况": "科大讯飞 的历年资助金额统计中存在万元与元单位混杂记录。",
+          "处理方式": "横向对标主动剔除异构金额加总，改以全量立项数、高阶层级占比、荣誉资质与发明授权作为可比硬指标。"
+        },
+        {
+          "问题类型": "高企与荣誉资质到期临期预警",
+          "发现情况": "检出部分主体历史高企证书或荣誉资质临近/到达截止日：海康威视「重点实验室」(2027-02-07，即将到期(剩60天))；海康威视「高新技术企业（GR202033003001）」(2023-12-01，已到期(需核验新批次续审))；海康威视「高新技术企业（GR201733002816）」(2020-11-13，已到期(需核验新批次续审))。",
+          "处理方式": "已对照荣誉资质最新公示批次做双源校验，并对尚未检出新续批次的主体标注「待核最新续审」。"
+        }
+      ]
+    },
+    "quality_report": {
+      "total_sections": 5,
+      "populated_sections": 5,
+      "empty_sections": 0,
+      "coverage_pct": 100,
+      "section_coverage_pct": 100,
+      "detail_coverage": [
+        {
+          "scope": "科大讯飞获批立项明细",
+          "fetched": 33,
+          "total": 33,
+          "pct": 100.0,
+          "status": "complete"
+        },
+        {
+          "scope": "中科寒武纪获批立项明细",
+          "fetched": 4,
+          "total": 4,
+          "pct": 100.0,
+          "status": "complete"
+        },
+        {
+          "scope": "海康威视获批立项明细",
+          "fetched": 34,
+          "total": 34,
+          "pct": 100.0,
+          "status": "complete"
+        }
+      ],
+      "field_completeness": {
+        "basis": "代表记录",
+        "filled": 114,
+        "slots": 120,
+        "pct": 95.0
+      },
+      "scope_note": "章节覆盖 5/5 · 3 项明细采集量与披露总量一致 · 代表记录字段完整率约 95%（114/120）"
+    },
+    "pagination": {
+      "科大讯飞获批立项明细": {
+        "sample_size": null,
+        "page_size": 50,
+        "max_pages": 4,
+        "call_budget": 4,
+        "estimated_calls": 1,
+        "collection_mode": "coverage",
+        "upstream_total": 33,
+        "latest_total": 33,
+        "total_pages": 1,
+        "pages_fetched": 1,
+        "pages_succeeded": 1,
+        "rows_fetched": 33,
+        "rows_accepted": 33,
+        "rows_scanned": 33,
+        "sample_count": 33,
+        "remaining_rows": 0,
+        "unfetched_rows": 0,
+        "remaining_pages": 0,
+        "source_exhausted": true,
+        "stop_reason": "total_exhausted",
+        "failed_page": null,
+        "repeated_from_page": null
+      },
+      "中科寒武纪获批立项明细": {
+        "sample_size": null,
+        "page_size": 50,
+        "max_pages": 4,
+        "call_budget": 4,
+        "estimated_calls": 1,
+        "collection_mode": "coverage",
+        "upstream_total": 4,
+        "latest_total": 4,
+        "total_pages": 1,
+        "pages_fetched": 1,
+        "pages_succeeded": 1,
+        "rows_fetched": 4,
+        "rows_accepted": 4,
+        "rows_scanned": 4,
+        "sample_count": 4,
+        "remaining_rows": 0,
+        "unfetched_rows": 0,
+        "remaining_pages": 0,
+        "source_exhausted": true,
+        "stop_reason": "total_exhausted",
+        "failed_page": null,
+        "repeated_from_page": null
+      },
+      "海康威视获批立项明细": {
+        "sample_size": null,
+        "page_size": 50,
+        "max_pages": 4,
+        "call_budget": 4,
+        "estimated_calls": 1,
+        "collection_mode": "coverage",
+        "upstream_total": 34,
+        "latest_total": 34,
+        "total_pages": 1,
+        "pages_fetched": 1,
+        "pages_succeeded": 1,
+        "rows_fetched": 34,
+        "rows_accepted": 34,
+        "rows_scanned": 34,
+        "sample_count": 34,
+        "remaining_rows": 0,
+        "unfetched_rows": 0,
+        "remaining_pages": 0,
+        "source_exhausted": true,
+        "stop_reason": "total_exhausted",
+        "failed_page": null,
+        "repeated_from_page": null
+      }
+    },
+    "call_usage": {
+      "scope": "not_recorded",
+      "executed_requests": null,
+      "reused_requests": null
+    }
+  },
+  "deliverables": [
+    {
+      "kind": "docx",
+      "title": "多企业政策立项与资质对标专报（Word）",
+      "path": "多企业政策立项与资质对标专报_科大讯飞_vs_中科寒武纪_vs_海康威视.docx"
+    },
+    {
+      "kind": "data_json",
+      "title": "结构化分析数据包",
+      "path": "data.json"
+    }
+  ],
+  "data_insights": [
+    {
+      "topic": "支持方向",
+      "evidence": "各企业合计获批 71 项。其中国家级和省级立项合计最多的是科大讯飞 (30项)",
+      "conclusion": "累计立项与高层级项目范围不同，应按同一年度和主管单位比对获批方向与申请资格",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "各企业合计获批 71 项。其中国家级和省级立项合计最多的是科大讯飞 (30项)。累计立项与高层级项目范围不同，应按同一年度和主管单位比对获批方向与申请资格。",
+      "index": "01",
+      "scope_note": "章节覆盖 5/5 · 3 项明细采集量与披露总量一致 · 代表记录字段完整率约 95%（114/120）"
+    },
+    {
+      "topic": "海康威视立项总量领跑（34项），科大讯飞国家+省级高阶项目居首（30项）",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "本次对标 3 家企业合计获批立项 71 项（已全量拉取明细 65 条）：科大讯飞 33 项（国家 10/省 20，高阶占 90.9%）；中科寒武纪 4 项（国家 3/省 1，高阶占 100.0%）；海康威视 34 项（国家 10/省 18，高阶占 82.4%）。",
+      "conclusion": "按申报截止日期核对适用地区、申报资格和同一事项的重复资助条款。",
+      "index": "02",
+      "sentence": "本次对标 3 家企业合计获批立项 71 项（已全量拉取明细 65 条）：科大讯飞 33 项（国家 10/省 20，高阶占 90.9%）；中科寒武纪 4 项（国家 3/省 1，高阶占 100.0%）；海康威视 34 项（国家 10/省 18，高阶占 82.4%）。按申报截止日期核对适用地区、申报资格和同一事项的重复资助条款。"
+    },
+    {
+      "topic": "科大讯飞荣誉总量领先（34项），识别 9 类差异化资质路径",
+      "tag": "相对优势",
+      "tone": "positive",
+      "evidence": "三方累计公开荣誉资质 70 项，各具差异化国家级平台标签（科大讯飞：企业技术中心、重点实验室、高新技术企业；中科寒武纪：专利预审备案企业、高新技术企业；海康威视：专利预审备案企业、企业技术中心、工业设计中心、绿色工厂）。",
+      "conclusion": "建议结合同行独占国家级平台资质清单评估可复制的补齐申报路径。",
+      "index": "03",
+      "sentence": "三方累计公开荣誉资质 70 项，各具差异化国家级平台标签（科大讯飞：企业技术中心、重点实验室、高新技术企业；中科寒武纪：专利预审备案企业、高新技术企业；海康威视：专利预审备案企业、企业技术中心、工业设计中心、绿色工厂）。建议结合同行独占国家级平台资质清单评估可复制的补齐申报路径。"
+    },
+    {
+      "topic": "海康威视发明授权储备居首（4,318件，占其专利 41.8%）",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "三方专利总量合计 20,684 件，其中：科大讯飞 总计 9,016 件（发明授权 2,151 件）；中科寒武纪 总计 1,342 件（发明授权 556 件）；海康威视 总计 10,326 件（发明授权 4,318 件）。",
+      "conclusion": "重点 I 类发明专利储备直接决定国家重点研发计划与揭榜挂帅项目竞争力。",
+      "index": "04",
+      "sentence": "三方专利总量合计 20,684 件，其中：科大讯飞 总计 9,016 件（发明授权 2,151 件）；中科寒武纪 总计 1,342 件（发明授权 556 件）；海康威视 总计 10,326 件（发明授权 4,318 件）。重点 I 类发明专利储备直接决定国家重点研发计划与揭榜挂帅项目竞争力。"
+    }
+  ],
+  "decision_evidence": [
+    {
+      "topic": "支持方向",
+      "evidence": "各企业合计获批 71 项。其中国家级和省级立项合计最多的是科大讯飞 (30项)",
+      "conclusion": "累计立项与高层级项目范围不同，应按同一年度和主管单位比对获批方向与申请资格",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "各企业合计获批 71 项。其中国家级和省级立项合计最多的是科大讯飞 (30项)。累计立项与高层级项目范围不同，应按同一年度和主管单位比对获批方向与申请资格。"
+    }
+  ]
+}

@@ -120,15 +120,28 @@ python3 policy-skill/scripts/verify_gate.py policy-skill/output/policy_ai_iflyte
 | 可编辑 Word 专报（`*.docx`） | 全场景（企业综合 / 资金匹配 / 区域政策 / 多企对标） | 独立 A4 报告封面（首页隐藏页眉页脚，采用场景插图）、中文字体使用微软雅黑，语言设为 `zh-CN`、核心 KPI、顶部「数据洞察」、4–5 张高清 2x Retina 嵌入式 ECharts 图表、申报清单/资质核验/行动路线图，以及文末两个附录（`附录一：口径与边界` + `附录二：指标口径与专业术语注释`） |
 | 结构化数据包（`data.json`） | 全场景 | 清洗建模后的结构化数据、`data_insights`、`pagination` 与 `quality_report` |
 
+### 快速查看示例交付物
+
+全部业务场景示例成品已整理在 [examples/README.md](examples/README.md)，点击下方链接可直接快速查看：
+
+| 示例场景 | 模式 | 快速查看 |
+| --- | --- | --- |
+| “人工智能” 政策大数据报告 | `enterprise` | [Word](examples/policy_ai_iflytek/政策研判与申报核验专报_科大讯飞股份有限公司.docx) · [JSON](examples/policy_ai_iflytek/data.json) · [说明](examples/policy_ai_iflytek/README.md) |
+| 科大讯飞 vs 中科寒武纪 vs 海康威视 · 政策立项与科创资质横向对标报告 | `compare` | [Word](examples/policy_compare_ai/多企业政策立项与资质对标专报_科大讯飞_vs_中科寒武纪_vs_海康威视.docx) · [JSON](examples/policy_compare_ai/data.json) · [说明](examples/policy_compare_ai/README.md) |
+| 科大讯飞股份有限公司 · 人工智能 可申报资金项目精准匹配报告 | `grant_match` | [Word](examples/policy_grant_match_iflytek/可申报资金项目匹配专报_科大讯飞股份有限公司_·_人工智能.docx) · [JSON](examples/policy_grant_match_iflytek/data.json) · [说明](examples/policy_grant_match_iflytek/README.md) |
+| 广东省「低空经济」产业政策全景追踪报告 | `region_policy` | [Word](examples/policy_region_gd_lowalt/区域产业政策全景追踪专报_广东省_·_低空经济.docx) · [JSON](examples/policy_region_gd_lowalt/data.json) · [说明](examples/policy_region_gd_lowalt/README.md) |
+
 ## 目录结构与延伸阅读
 
 ```text
 policy-skill/
 ├── README.md                      # 安装、配置与使用指南
+├── PRODUCT_README.md              # 面向业务用户的产品介绍与场景说明
 ├── SKILL.md                       # 智能体使用契约、场景路由与写作规范
 ├── requirements.txt               # 本 Skill 独立运行依赖
 ├── agents/openai.yaml             # 智能体元数据定义
 ├── assets/config.example.json     # 脱敏示例配置
+├── examples/                      # 业务场景示例交付物与说明（见 examples/README.md）
 ├── references/
 │   ├── deliverable-spec.md        # 交付物规范与数据口径
 │   └── mcp-tools-reference.md     # MCP 工具参考 — policy-mcp-server
@@ -143,5 +156,7 @@ policy-skill/
 ```
 
 - [使用流程、意图路由与执行契约（SKILL.md）](SKILL.md)
+- [产品介绍与业务场景说明（PRODUCT_README.md）](PRODUCT_README.md)
+- [业务场景示例交付物总览（examples/README.md）](examples/README.md)
 - [`policy-skill` 交付物规范与数据口径](references/deliverable-spec.md)
 - [MCP 工具参考 — policy-mcp-server](references/mcp-tools-reference.md)

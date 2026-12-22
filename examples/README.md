@@ -1,16 +1,17 @@
-# policy-skill：已验收示例
+# policy-skill：业务场景示例交付物
 
-本目录只展示 **4 个完全通过的真实正向场景**（最低要求4例）。
+本目录与 [README.md](../README.md)、[PRODUCT_README.md](../PRODUCT_README.md) 中的业务场景一一对应，提供可直接打开查阅的最新完整交付物组合。
 
-每例均为真实、非空、非缓存调用；技术检查、独立业务检查和离线浏览器检查全部通过。不把空数据、报错处理或仅生成页面计作通过。历史验收记录保留在本地 test-records/；本目录的 HTML/Markdown 由原 JSON 重渲染，不代表重新查询或重新验收。
+| 场景标题 | 模式 | 示例对象 | 快速查看交付物 |
+| --- | --- | --- | --- |
+| [“人工智能” 政策大数据报告](policy_ai_iflytek/README.md) | `enterprise` | 科大讯飞股份有限公司 | [Word](policy_ai_iflytek/政策研判与申报核验专报_科大讯飞股份有限公司.docx) · [JSON](policy_ai_iflytek/data.json) |
+| [科大讯飞 vs 中科寒武纪 vs 海康威视 · 政策立项与科创资质横向对标报告](policy_compare_ai/README.md) | `compare` | 科大讯飞 vs 中科寒武纪 vs 海康威视 | [Word](policy_compare_ai/多企业政策立项与资质对标专报_科大讯飞_vs_中科寒武纪_vs_海康威视.docx) · [JSON](policy_compare_ai/data.json) |
+| [科大讯飞股份有限公司 · 人工智能 可申报资金项目精准匹配报告](policy_grant_match_iflytek/README.md) | `grant_match` | 科大讯飞股份有限公司 | [Word](policy_grant_match_iflytek/可申报资金项目匹配专报_科大讯飞股份有限公司_·_人工智能.docx) · [JSON](policy_grant_match_iflytek/data.json) |
+| [广东省「低空经济」产业政策全景追踪报告](policy_region_gd_lowalt/README.md) | `region_policy` | 低空经济 | [Word](policy_region_gd_lowalt/区域产业政策全景追踪专报_广东省_·_低空经济.docx) · [JSON](policy_region_gd_lowalt/data.json) |
 
-| 场景 | 真实使用需求 | 报告 |
-|---|---|---|
-| [江门专精特新赋能行动精确检索](09-jiangmen-specialized-action/README.md) | 检索江门市工业和信息化局发布的专精特新企业赋能行动申报指南，核对标题、机构、政策类型和发布日期，供申报团队定位原文；不要判断企业资格或审批概率。 | [HTML](09-jiangmen-specialized-action/report.html) / [MD](09-jiangmen-specialized-action/report.md) / [JSON](09-jiangmen-specialized-action/report.json) |
-| [企业获批项目与政策联动](04-enterprise-approved-projects/README.md) | 结合华为技术有限公司的历史获批项目，检索科技创新相关政策并分析项目层级。 | [HTML](04-enterprise-approved-projects/report.html) / [MD](04-enterprise-approved-projects/report.md) / [JSON](04-enterprise-approved-projects/report.json) |
-| [福建数字经济政策观察](05-local-digital-economy/README.md) | 检索福建省数字经济相关政策与公开公示，供区域业务团队跟踪支持方向。 | [HTML](05-local-digital-economy/report.html) / [MD](05-local-digital-economy/report.md) / [JSON](05-local-digital-economy/report.json) |
-| [乡村振兴政策主题研究](07-rural-revitalization/README.md) | 检索乡村振兴相关政策，帮助农业项目团队了解支持方向和发布机构分布。 | [HTML](07-rural-revitalization/report.html) / [MD](07-rural-revitalization/report.md) / [JSON](07-rural-revitalization/report.json) |
+## 说明与归档
 
-- [逐例验收结果](results.json) · [业务复核](review.json) · [证据摘要](evidence-index.json)
-- 完整测试记录仅存于本地 test-records/live-replaced-20261027/（仅本地审计用，不随本目录发布），不属于可展示示例。
-- 当前数据与结论限于原查询时点及公开样本；覆盖率不代表准确率或低风险。
+- 场景元数据清单：[scenarios.json](scenarios.json)
+- 以上示例均由实测数据按当前规范离线复编而成；各项指标口径、样本边界及局限详见各场景子目录 `README.md` 与报告文末「口径与边界」。
+- 早期历史验收批次（2026-10-27）原始记录保留在本地 `test-records/live-replaced-20261027/`（仅本地审计留档，不随远端仓库发布）。
+- 若场景包含 HTML 交互看板/报告，支持在浏览器中直接打开、离线交互筛选以及通过打印功能导出 PDF。

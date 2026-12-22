@@ -84,6 +84,15 @@
 | 区域产业政策全景追踪 | Word 专报 + JSON 数据 | 月度发文趋势、申报指南占比与重点政策全文精读 |
 | 多企业政策立项与资质对标 | Word 专报 + JSON 数据 | 多企高阶立项密度、共同归口部门与资质差距路径 |
 
+**快速查看示例交付物**（更多说明见 [示例总览](examples/README.md)）：
+
+| 示例场景 | 快速查看 |
+| --- | --- |
+| “人工智能” 政策大数据报告 | [Word](examples/policy_ai_iflytek/政策研判与申报核验专报_科大讯飞股份有限公司.docx) · [JSON](examples/policy_ai_iflytek/data.json) · [说明](examples/policy_ai_iflytek/README.md) |
+| 科大讯飞 vs 中科寒武纪 vs 海康威视 · 政策立项与科创资质横向对标报告 | [Word](examples/policy_compare_ai/多企业政策立项与资质对标专报_科大讯飞_vs_中科寒武纪_vs_海康威视.docx) · [JSON](examples/policy_compare_ai/data.json) · [说明](examples/policy_compare_ai/README.md) |
+| 科大讯飞股份有限公司 · 人工智能 可申报资金项目精准匹配报告 | [Word](examples/policy_grant_match_iflytek/可申报资金项目匹配专报_科大讯飞股份有限公司_·_人工智能.docx) · [JSON](examples/policy_grant_match_iflytek/data.json) · [说明](examples/policy_grant_match_iflytek/README.md) |
+| 广东省「低空经济」产业政策全景追踪报告 | [Word](examples/policy_region_gd_lowalt/区域产业政策全景追踪专报_广东省_·_低空经济.docx) · [JSON](examples/policy_region_gd_lowalt/data.json) · [说明](examples/policy_region_gd_lowalt/README.md) |
+
 ## 💡 使用数据时，请留意
 
 - **区分额度上限与实获金额。** 政策原文中的“最高资助”代表政策上限，不等于企业一定能获批同等金额；历史公示补贴如存在“万元/元”不同单位，报告会分开列示提醒核对。
